@@ -1232,7 +1232,7 @@ MENU.splice(MENU.length-1,0,['go','dunya','Dünya Sırası',()=>ICN.users()]);
 const FB_CFG={apiKey:"AIzaSyD8ITomtwTo4G0uklJDBPgPr3_9GY6FwXg",authDomain:"patron-kenti.firebaseapp.com",projectId:"patron-kenti",storageBucket:"patron-kenti.firebasestorage.app",messagingSenderId:"1013358210591",appId:"1:1013358210591:web:b5a084068771236b7b6f2a"};
 const FBV='10.14.1';
 const CL={fb:null,user:null,st:'off',last:0,err:'',board:null,boardT:0,dirty:false,busy:false};
-function cloudTxt(){if(!CL.user)return 'Misafir olarak oynuyorsun. Kayıt sadece bu cihazda.';const t=CL.last?Math.round((Date.now()-CL.last)/1000):null;return CL.st==='err'?'Buluta kaydedilemedi, tekrar denenecek.':CL.st==='saving'?'Buluta kaydediliyor…':t==null?'Bağlandı.':'Buluta kaydedildi · '+(t<5?'az önce':t<60?t+' sn önce':Math.round(t/60)+' dk önce')}
+function cloudTxt(){if(!CL.user)return 'Misafir olarak oynuyorsun. Kayıt sadece bu cihazda.';const t=CL.last?Math.round((Date.now()-CL.last)/1000):null;return CL.st==='err'?'Buluta kaydedilemedi ('+CL.err+'), tekrar denenecek.':CL.st==='saving'?'Buluta kaydediliyor…':t==null?'Bağlandı.':'Buluta kaydedildi · '+(t<5?'az önce':t<60?t+' sn önce':Math.round(t/60)+' dk önce')}
 async function fbLoad(){
   if(CL.fb)return CL.fb;
   const base='https://www.gstatic.com/firebasejs/'+FBV+'/';
@@ -1256,14 +1256,15 @@ async function cloudInit(){
 }
 function slim(){const o=JSON.parse(JSON.stringify(S));IDS.forEach(id=>{o.mk[id].h=o.mk[id].h.slice(-12)});return o}
 async function cloudPush(force){
-  if(!CL.user||CL.busy||!S||!S.name)return;
+  if(!CL.user||!S)return;if(CL.busy){CL.again=1;return}
+  if(!S.name){S.name=((CL.user.displayName||(CL.user.email||'').split('@')[0]||'Yıldız')+' Holding').slice(0,24);save();if(tab==='ev'||tab==='sirket')render()}
   CL.busy=true;CL.st='saving';
   try{const fb=CL.fb,F=fb.F;S.last=Date.now();
     await F.setDoc(F.doc(fb.db,'saves',CL.user.uid),{d:JSON.stringify(slim()),t:Date.now(),v:5});
     await F.setDoc(F.doc(fb.db,'board',CL.user.uid),{n:String(S.name).slice(0,24),w:Math.round(worth()),lv:S.lv,tier:S.sea.tier,t:Date.now()});
-    CL.st='ok';CL.last=Date.now();
-  }catch(e){CL.st='err';console.warn(e)}
-  CL.busy=false;
+    CL.st='ok';CL.last=Date.now();CL.err='';
+  }catch(e){CL.st='err';CL.err=(e&&(e.code||e.message))||'bilinmeyen hata';console.warn(e)}
+  CL.busy=false;if(CL.again){CL.again=0;setTimeout(cloudPush,500)}
 }
 async function cloudPull(){
   try{const fb=CL.fb,F=fb.F;const snap=await F.getDoc(F.doc(fb.db,'saves',CL.user.uid));
@@ -1273,7 +1274,7 @@ async function cloudPull(){
         if(away>30){const m0=S.money;sim=true;for(let k=0;k<away;k++)step(1);sim=false;toast('Sen yokken '+tl(S.money-m0)+' kazandın','g')}
         save();closeSheet();modalQ=[];render();toast('Hesabın yüklendi: '+S.name,'g');return}
     }
-    if(S&&S.name)await cloudPush(true);
+    await cloudPush(true);
     toast('Hesabın açıldı, ilerlemen buluta kaydediliyor','g');
   }catch(e){CL.st='err';console.warn(e);toast('Bulut kaydı okunamadı','b')}
 }
@@ -1595,7 +1596,7 @@ Object.assign(A,{
   esign:async()=>{const fb=await needFb();if(!fb)return;try{await fb.A.createUserWithEmailAndPassword(fb.auth,$('#lem').value.trim(),$('#lpw').value)}catch(e){aErr(e)}},
   ereset:async()=>{const fb=await needFb();if(!fb)return;const m=$('#lem').value.trim();if(!m){$('#lerr').textContent='Önce e-posta adresini yaz.';return}try{await fb.A.sendPasswordResetEmail(fb.auth,m);$('#lerr').textContent='Şifre sıfırlama bağlantısı e-postana gönderildi.'}catch(e){aErr(e)}},
   logout:async()=>{await cloudPush(true);await CL.fb.A.signOut(CL.fb.auth);closeSheet();toast('Çıkış yapıldı. Bu cihazdaki kayıt duruyor.');render()},
-  csave:async()=>{await cloudPush(true);toast(CL.st==='ok'?'Buluta kaydedildi':'Kaydedilemedi',CL.st==='ok'?'g':'b');update()},
+  csave:async()=>{while(CL.busy)await new Promise(r=>setTimeout(r,200));await cloudPush(true);toast(CL.st==='ok'?'Buluta kaydedildi':'Kaydedilemedi: '+CL.err,CL.st==='ok'?'g':'b');update()},
   brefresh:()=>{CL.boardT=0;boardLoad()}
 });
 document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t||t.disabled||!t.dataset.a)return;const f=A[t.dataset.a];if(f){if(t.tagName==='BUTTON'&&!['claim','deliver','sell','crate','daily','build','up','buyplot','cap','turbo'].includes(t.dataset.a))sfx('tap');f(t)}});
