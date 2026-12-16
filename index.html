@@ -385,6 +385,9 @@ input[type=number],input[type=text],input[type=email],input[type=password],texta
 .rc.sel{border-color:#41e08a!important;box-shadow:0 0 0 3px rgba(65,224,138,.25)}
 .rc.sel:after{content:"✓ Şu an üretiliyor";display:block;color:#41e08a;font-weight:800;font-size:12.5px;margin-top:4px}
 .rc.lk{opacity:.5}
+.sqw{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;min-width:84px}
+.sqw b{font:800 13px Nunito,sans-serif;color:#fff;margin-top:4px}.sqw small{font:700 11.5px Nunito,sans-serif;color:#9fb0d0}
+.sqw small.ok{color:#41e08a}.sqw small.no{color:#ff8a8a}
 </style>
 </head>
 <body>
@@ -488,7 +491,7 @@ function nb(t){const d=B[t];return{t,lv:1,r:0,pr:0,run:0,st:0,inv:d.cost,on:d.s?
 
 /* ---------- Hesaplar ---------- */
 const capOf=l=>Math.round(150*1.5**l*(1+0.1*rdl('dep')));
-const capCost=l=>Math.round(5000*1.8**l);
+const capCost=l=>Math.round(3000*1.8**l);
 const spd=b=>(1+0.35*(b.lv-1))*(b.t&&B[b.t]?1+[0.08*rdl('tar'),0.08*rdl('fab'),0.05*rdl('mag')][B[b.t].g]:1);
 const upCost=b=>Math.round(B[b.t].cost*0.6*1.7**(b.lv-1));
 const opened=()=>S.plots.filter(p=>!p.lock).length;
@@ -1085,7 +1088,7 @@ function perfHTML(){
 function vKat(){
   const c=CATS[cat],ps=catPlots(cat),free=S.plots.findIndex(p=>!p.lock&&!p.b);
   return `<section class="card ymc"><div class="ch"><h2>${c.n} Yönetim Merkezi</h2></div>
-   <div class="ymr"><button class="sq" style="--q1:#7b6cf6;--q2:#4b3fd1" data-a="go" data-v="pazar" aria-label="Piyasa">${ICN.chart()}</button><div class="bigc">${c.ico()}<span>${ps.length} tesis</span></div><button class="sq" style="--q1:#8d99ae;--q2:#5a667c" data-a="cap" aria-label="Depoyu büyüt">${ICN.depot()}</button></div>
+   <div class="ymr"><div class="sqw"><button class="sq" style="--q1:#7b6cf6;--q2:#4b3fd1" data-a="go" data-v="pazar" aria-label="Piyasa">${ICN.chart()}</button><b>Piyasa</b><small>Al · Sat</small></div><div class="bigc">${c.ico()}<span>${ps.length} tesis</span></div><div class="sqw"><button class="sq" style="--q1:#8d99ae;--q2:#5a667c" data-a="cap" aria-label="Depoyu büyüt">${ICN.depot()}</button><b>Depo <span id="kcap"></span></b><small id="kcc"></small></div></div>
    <div class="row2"><button class="btn ok" data-a="newb" data-v="${cat}">Yeni ${c.n} Kur</button><button class="btn blue" data-a="${free<0?'buyfree':'go'}" data-v="sehir">${free<0?'Arsa Al':'Haritada Gör'}</button></div>
    <div class="row2"><div class="mini"><small>Gelir</small><b id="kgel"></b></div><div class="mini"><small>Arsa</small><b>${S.plots.filter(p=>p.b).length}/${opened()} dolu</b></div></div></section>
    ${ps.length?ps.map(i=>bizCard(i)).join(''):`<div class="card empty2">${c.ico()}<p>Henüz ${c.n.toLowerCase()} işletmen yok.</p><button class="btn ok" data-a="newb" data-v="${cat}">İlkini kur</button></div>`}`;
@@ -1477,6 +1480,7 @@ function update(){
       const left=d.s?(d.s.iv-b.pr)/spd(b):(d.r[b.r].t-b.pr)/spd(b);$('#kt'+i).textContent=f.w?'—':Math.max(1,Math.ceil(left/(S.turbo>0?2:1)))+' sn';
       const st=$('#ks'+i);st.textContent=f.w?f.txt:(d.s?'Satışta':'Üretimde');st.className='pil '+(f.w?'bad':'good');$('#kr'+i).hidden=!f.w});
     $('#kgel').textContent=tl(g)+'/dk';
+    const kc=$('#kcap');if(kc){kc.textContent=fmt(invTot())+'/'+fmt(capOf(S.cap));const cc=capCost(S.cap),e=$('#kcc');e.textContent='Büyüt: '+tl(cc);e.className=S.money>=cc?'ok':'no'}
   }else if(tab==='banka'){
     $('#bdebt').textContent=tl(S.loan);$('#bbal').textContent=tl(S.bank.bal);
     const lm=Math.max(0,Math.max(20000,worth()*0.5)-S.loan);$('#lbtn').textContent='Kredi Çek '+tl(Math.floor(lm/4/1000)*1000);$('#lbtn').disabled=lm<4000;$('#rbtn').disabled=S.loan<=0||S.money<1;
@@ -1618,7 +1622,7 @@ const A={
   up:t=>{const b=S.plots[+t.dataset.i].b,c=upCost(b);if(S.money<c||b.lv>=MAXLV)return;S.money-=c;b.inv+=c;b.lv++;const[x,y]=ctr(t);toast(B[b.t].n+' Sv '+b.lv+' oldu','g');renderSheet();render();burst(x,y,['#ffc23c','#fff','#ff6a3d'],16,80);sfx('up');buzz(15);punch($('#pn .big svg'),1.12)},
   sellb:t=>{const i=+t.dataset.i;if(confirmSell!==i){confirmSell=i;renderSheet();return}const p=S.plots[i];S.money+=p.b.inv*0.4;p.b=null;confirmSell=-1;closeSheet();render()},
   shopt:t=>{const b=S.plots[+t.dataset.i].b,id=t.dataset.id;b.on=b.on.includes(id)?b.on.filter(x=>x!==id):[...b.on,id];renderSheet()},
-  cap:t=>{const c=capCost(S.cap);if(S.money<c)return;S.money-=c;S.cap++;sfx('up');burst(...ctr(t),['#14657a','#fff','#ffc23c'],10,50);toast('Depo büyüdü: '+fmt(capOf(S.cap))+' birim','g');update()},
+  cap:t=>{const c=capCost(S.cap);if(S.money<c){toast('Depoyu büyütmek için '+tl(c)+' lazım, sende '+tl(S.money)+' var','b');sfx('bad');wiggle(t);return}const o=capOf(S.cap);S.money-=c;S.cap++;sfx('up');burst(...ctr(t),['#14657a','#fff','#ffc23c'],10,50);punch(t);toast('Depo büyüdü: '+fmt(o)+' → '+fmt(capOf(S.cap))+' birim ('+tl(c)+')','g');update()},
   turbo:t=>{if(S.gems<10||S.turbo>0)return;S.gems-=10;S.turbo=180;sfx('up');burst(...ctr(t),['#ffc23c','#fff','#6fe3f0'],16,80);toast('Turbo açıldı! Her şey 2 kat hızlı','y');update()},
   mf:t=>{mf=t.dataset.v;render()},
   sell:t=>{const id=t.dataset.id,n=S.inv[id]||0,q=t.dataset.q==='all'?n:Math.min(n,+t.dataset.q);if(q<1)return;const v=q*sellP(id);S.inv[id]-=q;earn(v,'mkt');S.mk[id].m=Math.max(0.5,S.mk[id].m-0.003*q);flyTo(...ctr(t),Math.min(8,2+Math.floor(q/8)));toast(`${q} ${IT[id].n} satıldı: +${tl(v)}`,'g');update()},
