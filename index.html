@@ -1115,8 +1115,11 @@ function pct(a,b){if(!b)return a?100:0;return (a/b-1)*100}
 
 /* ---------- Banka ---------- */
 const VADE=[[5,2],[15,7],[60,30]];
+const finK=()=>1+0.15*rdl('fin');
+const vRate=k=>Math.round(VADE[k][1]*finK()*100)/100;
+const finTxt=()=>rdl('fin')?` <span class="og">(Ar-Ge Finans Ekibi Sv ${rdl('fin')}: +%${Math.round((finK()-1)*100)})</span>`:'';
 let vadeSel=1;
-function bankTick(dt){if(!S.bank)S.bank={bal:0,dep:[]};if(S.bank.bal>0){const f=S.bank.bal*0.0005*(1+0.15*rdl('fin'))/60*dt;S.bank.bal+=f;if(S.ds)S.ds.bank+=f}}
+function bankTick(dt){if(!S.bank)S.bank={bal:0,dep:[]};if(S.bank.bal>0){const f=S.bank.bal*0.0005*finK()/60*dt;S.bank.bal+=f;if(S.ds)S.ds.bank+=f}}
 
 /* ---------- Görünümler ---------- */
 let cat='magaza';
@@ -1172,12 +1175,12 @@ function slotsHTML(i){
 function vBanka(){
   if(!S.bank)S.bank={bal:0,dep:[]};
   return `<section class="card bk1">${ICN.bank()}<div><b class="gold" id="bdebt"></b><small>Toplam kredi borcu</small></div><div class="bkb"><button class="btn blue sm" data-a="loan" id="lbtn">Kredi Çek</button><button class="btn sm sec" data-a="repay" id="rbtn">Borcu Öde</button></div></section>
-  <section class="card"><h2>Vadesiz Hesap</h2><div class="kv"><span>Bakiye</span><b class="grn" id="bbal"></b></div><p class="hint">Hesaptaki para dakikada %0,05 faiz kazanır ve her an çekilebilir.</p>
+  <section class="card"><h2>Vadesiz Hesap</h2><div class="kv"><span>Bakiye</span><b class="grn" id="bbal"></b></div><p class="hint">Hesaptaki para dakikada <b>%${(0.05*finK()).toLocaleString('tr-TR',{maximumFractionDigits:3})}</b> faiz kazanır ve her an çekilebilir.${finTxt()}</p>
    <input type="number" inputmode="numeric" id="bamt" placeholder="Tutar girmek için dokun" min="0"><div class="row2"><button class="btn ok" data-a="dep">Para Yatır</button><button class="btn blue" data-a="wd">Para Çek</button></div></section>
-  <section class="card"><h2>Vadeli Mevduat</h2><div class="kv"><span>En az yatırım</span><b>₺10.000</b></div><p class="hint">Paranı seçtiğin süre boyunca bağla, vade sonunda kâr payıyla birlikte al. Sen oyunda yokken de süre işler.</p>
+  <section class="card"><h2>Vadeli Mevduat</h2><div class="kv"><span>En az yatırım</span><b>₺10.000</b></div><p class="hint">${rdl('fin')?finTxt()+'<br>':''}Paranı seçtiğin süre boyunca bağla, vade sonunda kâr payıyla birlikte al. Sen oyunda yokken de süre işler.</p>
    <div class="row2"><input type="number" inputmode="numeric" id="vamt" placeholder="Tutar girmek için dokun" min="0"><button class="btn blue sm" data-a="vmax">Maksimum</button></div>
    <small class="hint">Vade süresi</small><div class="vade">${VADE.map(([m,r],k)=>`<button class="${k===vadeSel?'on':''}" data-a="vsel" data-v="${k}">${m} dk</button>`).join('')}</div>
-   <div class="vk"><div><small>Kâr payı oranı</small><b class="gold">%${VADE[vadeSel][1]}</b></div><div><small>Kâr payı</small><b class="gold" id="vkp">₺0</b></div><div><small>Toplam</small><b class="gold" id="vtop">₺0</b></div></div>
+   <div class="vk"><div><small>Kâr payı oranı</small><b class="gold">%${vRate(vadeSel).toLocaleString('tr-TR',{maximumFractionDigits:2})}</b></div><div><small>Kâr payı</small><b class="gold" id="vkp">₺0</b></div><div><small>Toplam</small><b class="gold" id="vtop">₺0</b></div></div>
    <button class="btn gold wide" data-a="vyat">Devam et</button><div id="deps"></div></section>`;
 }
 function depsHTML(){const now=Date.now();return S.bank.dep.length?'<h3 class="h3">Aktif mevduatlar</h3>'+S.bank.dep.map((d,k)=>{const done=now>=d.end;return `<div class="dep"><div><b>${tl(d.a)}</b><small>%${d.r} · ${done?'Vade doldu':'Kalan <span data-end="'+d.end+'"></span>'}</small></div>${done?`<button class="btn ok sm" data-a="vtopla" data-v="${k}">Topla ${tl(d.a*(1+d.r/100))}</button>`:`<b class="gold">${tl(d.a*(1+d.r/100))}</b>`}</div>`}).join(''):''}
@@ -1691,7 +1694,7 @@ function update(){
   }else if(tab==='banka'){
     $('#bdebt').textContent=tl(S.loan);$('#bbal').textContent=tl(S.bank.bal);
     const lm=Math.max(0,Math.max(20000,worth()*0.5)-S.loan);$('#lbtn').textContent='Kredi Çek '+tl(Math.floor(lm/4/1000)*1000);$('#lbtn').disabled=lm<4000;$('#rbtn').disabled=S.loan<=0||S.money<1;
-    const va=+$('#vamt').value||0,r=VADE[vadeSel][1];$('#vkp').textContent=tl(va*r/100);$('#vtop').textContent=tl(va*(1+r/100));
+    const va=+$('#vamt').value||0,r=vRate(vadeSel);$('#vkp').textContent=tl(va*r/100);$('#vtop').textContent=tl(va*(1+r/100));
     const key=S.bank.dep.map(d=>d.end+(Date.now()>=d.end?'d':'')).join();if($('#deps')._k!==key){$('#deps')._k=key;$('#deps').innerHTML=depsHTML()}
     document.querySelectorAll('[data-end]').forEach(e=>e.textContent=dur((+e.dataset.end-Date.now())/1000));
   }else if(tab==='odul'){
@@ -1821,7 +1824,7 @@ const A={
   wd:t=>{const a=Math.min(S.bank.bal,Math.floor(+$('#bamt').value||S.bank.bal));if(a<=0){toast('Hesapta para yok','b');sfx('bad');wiggle(t);return}S.bank.bal-=a;S.money+=a;$('#bamt').value='';flyTo(...ctr(t),6);toast(tl(a)+' çekildi','g');update()},
   vmax:()=>{$('#vamt').value=Math.floor(S.money);update()},
   vsel:t=>{vadeSel=+t.dataset.v;render()},
-  vyat:t=>{const a=Math.floor(+$('#vamt').value||0);if(a<10000||a>S.money){toast(a<10000?'En az ₺10.000 yatırmalısın':'Yeterli nakdin yok','b');sfx('bad');wiggle(t);return}const[m,r]=VADE[vadeSel];S.money-=a;S.bank.dep.push({a,r,end:Date.now()+m*60000});$('#vamt').value='';sfx('up');burst(...ctr(t),['#ffc23c','#fff'],14,60);toast(`${tl(a)} ${m} dakikalığına bağlandı`,'g');save();update()},
+  vyat:t=>{const a=Math.floor(+$('#vamt').value||0);if(a<10000||a>S.money){toast(a<10000?'En az ₺10.000 yatırmalısın':'Yeterli nakdin yok','b');sfx('bad');wiggle(t);return}const m=VADE[vadeSel][0],r=vRate(vadeSel);S.money-=a;S.bank.dep.push({a,r,end:Date.now()+m*60000});$('#vamt').value='';sfx('up');burst(...ctr(t),['#ffc23c','#fff'],14,60);toast(`${tl(a)} ${m} dakikalığına bağlandı`,'g');save();update()},
   vtopla:t=>{const k=+t.dataset.v,d=S.bank.dep[k];if(!d||Date.now()<d.end)return;const v=d.a*(1+d.r/100);S.money+=v;if(S.ds)S.ds.bank+=v-d.a;S.bank.dep.splice(k,1);flyTo(...ctr(t),10);sfx('cash');toast('+'+tl(v)+' hesabına geçti','g');save();update()},
   dailyopen:()=>{if(!dailyR)return;checkDaily2()},
   plot:t=>openSheet({k:'plot',i:+t.dataset.i}),
