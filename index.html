@@ -497,7 +497,7 @@ function fresh(){
     ord:[{cd:2},{cd:8},{cd:20}],sea:{left:SEASON,n:1,tier:0,you:0},riv:RIV.map((n,i)=>({n,k:SK[i],s:0})),
     ema:0,inc:0,ev:null,evT:90,mt:0,ht:0,loan:0,turbo:0,task:0,snd:true,cr:null,crT:35,daily:{d:'',n:0},t:0,last:Date.now(),rd:{},bor:borFresh(),ach:[],
     st:{earned:0,sold:0,ord:0,made:{},top3:0,best:7,seasons:0}};
-  for(let i=0;i<16;i++)s.plots.push({lock:i>=4,b:null});
+  for(let i=0;i<NPL;i++)s.plots.push({lock:i>=4,b:null});
   s.plots[0].b=nb('tarla');
   IDS.forEach(id=>s.mk[id]={m:1,h:Array(30).fill(1)});
   return s;
@@ -510,7 +510,7 @@ const capCost=l=>Math.round(3000*1.8**l);
 const spd=b=>(1+0.35*(b.lv-1))*(b.t&&B[b.t]?1+[0.08*rdl('tar'),0.08*rdl('fab'),0.05*rdl('mag')][B[b.t].g]:1);
 const upCost=b=>Math.round(B[b.t].cost*0.6*1.7**(b.lv-1));
 const opened=()=>S.plots.filter(p=>!p.lock).length;
-const plotCost=()=>Math.round(5000*1.6**(opened()-4));
+const plotCost=()=>{const n=opened();return Math.round(n<16?5000*1.45**(n-4):5000*1.45**12*1.15**(n-16))};
 const need=L=>Math.round(60*L**1.75);
 const evm=id=>S.ev&&S.ev.it&&S.ev.it.includes(id)?S.ev.m:1;
 const price=id=>IT[id].p*S.mk[id].m*evm(id);
@@ -897,11 +897,13 @@ const taskDone=()=>S.task<TASKS.length&&TASKS[S.task][2]();
 const rwTxt=r=>r.m?tl(r.m):r.g+' elmas';
 
 /* ---------- Şehir haritası ---------- */
-const SA=48,SB=24,GG=2.1,PS=1.32,E0=-3.6,E1=9.9;
+const SA=48,SB=24,GG=2.1,PS=1.32,E0=-3.6,E1=15.2,NPL=36;
+const PEXT=[[4,0],[4,1],[4,2],[4,3],[0,4],[1,4],[2,4],[3,4],[4,4],[5,0],[5,1],[5,2],[5,3],[5,4],[0,5],[1,5],[2,5],[3,5],[4,5],[5,5]];
+const pcr=i=>i<16?[i%4,i>>2]:PEXT[i-16];
 const gp=(c,r)=>[f1((c-r)*SA),f1((c+r)*SB)];
-const ppos=i=>gp((i%4)*GG,Math.floor(i/4)*GG);
-const RDS=[0,1,2,3,4].map(k=>(k-.5)*GG);
-function roadPts(){const a=[];RDS.forEach(r=>{a.push([gp(RDS[0],r),gp(RDS[4],r)]);a.push([gp(r,RDS[0]),gp(r,RDS[4])])});return a}
+const ppos=i=>{const[c,r]=pcr(i);return gp(c*GG,r*GG)};
+const RDS=[0,1,2,3,4,5,6].map(k=>(k-.5)*GG),RL=RDS[RDS.length-1];
+function roadPts(){const a=[];RDS.forEach(r=>{a.push([gp(RDS[0],r),gp(RL,r)]);a.push([gp(r,RDS[0]),gp(r,RL)])});return a}
 function pointerTarget(){
   if(S.task<=1)return S.plots.findIndex(p=>!p.lock&&!p.b);
   if(S.task===7)return S.plots.findIndex(p=>p.lock);
@@ -914,7 +916,7 @@ function decoHouse(x,y,c,rf){const k=cub(-.22,.22,-.2,.2,16,c);return `<g transf
 let MAPDECO=null;
 function mapDeco(){
   if(MAPDECO)return MAPDECO;const rnd=rng(97),it=[];
-  const inCity=(c,r)=>c>RDS[0]-.6&&c<RDS[4]+.6&&r>RDS[0]-.6&&r<RDS[4]+.6;
+  const inCity=(c,r)=>c>RDS[0]-.6&&c<RL+.6&&r>RDS[0]-.6&&r<RL+.6;
   const lake=(c,r)=>Math.hypot(c-(-2.1),r-4.2)<1.25;
   for(let n=0;n<420&&it.length<95;n++){const c=E0+.5+rnd()*(E1-E0-1),r=E0+.5+rnd()*(E1-E0-1);if(inCity(c,r)||nearRoad(c,r,.75)||lake(c,r))continue;const[x,y]=gp(c,r);
     if(rnd()<.18&&nearRoad(c,r,1.15))it.push([c+r,decoHouse(x,y,['#f4e3c1','#e9c7a4','#dfe8ee','#f2d0d8','#d9e8c9'][n%5],['#d8573d','#b4493a','#5470a8','#3f8f6e'][n%4])]);
@@ -932,7 +934,7 @@ function mapSVG(){
   // göl
   const[lx,ly]=gp(-2.1,4.2);s+=`<ellipse cx="${lx}" cy="${ly}" rx="72" ry="34" fill="#c2b48a"/><ellipse cx="${lx}" cy="${ly}" rx="64" ry="29" fill="#4fb0d8"/><path d="M${lx-30} ${ly-4}q10-4 20 0M${lx+6} ${ly+8}q10-4 20 0" stroke="#bfe8f6" stroke-width="2" fill="none"/>`;
   // şehir zemini (kaldırım)
-  s+=`<polygon points="${qd(RDS[0]-.55,RDS[4]+.55,RDS[0]-.55,RDS[4]+.55)}" fill="#c9d2d6"/>`;
+  s+=`<polygon points="${qd(RDS[0]-.55,RL+.55,RDS[0]-.55,RL+.55)}" fill="#c9d2d6"/>`;
   // yollar
   const RW=.42;let rd='',dash='',zb='';
   RDS.forEach(k=>{rd+=`<polygon points="${qd(a,b,k-RW,k+RW)}"/><polygon points="${qd(k-RW,k+RW,a,b)}"/>`;
@@ -958,17 +960,17 @@ function mapSVG(){
       const kind=n%7===0?1:0,col=kind?['#ffc23c','#ff6a3d','#4f9bff'][n%3]:CL[(n*5)%CL.length],dur=13+((n*37)%9),beg=((n*53)%97)/97*dur+j*dur/2;
       tr+=`<g>${veh(!!ax,col,kind)}<animateMotion dur="${dur}s" begin="-${beg.toFixed(1)}s" repeatCount="indefinite" path="M${p0}L${p1}"/></g>`}})));
     // yayalar: kaldırımlarda
-    for(let j=0;j<30;j++){const k=RDS[j%5],side=(j>>1)%2?.55:-.55,ax=j%2,dir=(j>>2)%2;let p0,p1;const s0=RDS[0]-.4,s1=RDS[4]+.4;
+    for(let j=0;j<42;j++){const k=RDS[j%7],side=(j>>1)%2?.55:-.55,ax=j%2,dir=(j>>2)%2;let p0,p1;const s0=RDS[0]-.4,s1=RL+.4;
       if(ax){p0=gp(s0,k+side);p1=gp(s1,k+side)}else{p0=gp(k+side,s0);p1=gp(k+side,s1)}if(dir)[p0,p1]=[p1,p0];const dur=55+(j*13)%30;
       tr+=`<g><g transform="scale(1.35)">${person(CL[j%9==8?0:j%9],j%3?'#f1c9a0':'#b98058')}</g><animateMotion dur="${dur}s" begin="-${(j*17)%dur}s" repeatCount="indefinite" path="M${p0}L${p1}"/></g>`}
     s+=tr;
   }
   // arsalar (arkadan öne)
-  const ord=S.plots.map((p,i)=>i).sort((a,b)=>{const ca=a%4,ra=a>>2,cb=b%4,rb=b>>2;return (ca+ra)-(cb+rb)||ca-cb});
+  const ord=S.plots.map((p,i)=>i).sort((a,b)=>{const[ca,ra]=pcr(a),[cb,rb]=pcr(b);return (ca+ra)-(cb+rb)||ca-cb});
   ord.forEach(i=>{
     const p=S.plots[i],[x,y]=ppos(i);
     let inner,k;
-    if(p.lock){k='lock';const li=S.plots.filter((q,j)=>q.lock&&j<i).length;inner=li<2?bldArt('lock'):bush(i)}else if(!p.b){k='empty';inner=bldArt('empty')}else{const d=B[p.b.t];k=d.k;inner=bldArt(d.k,d.c,p.b.lv,outIc(p.b))}
+    if(p.lock){k='lock';const li=S.plots.filter((q,j)=>q.lock&&j<i).length;inner=li<3?bldArt('lock'):bush(i)}else if(!p.b){k='empty';inner=bldArt('empty')}else{const d=B[p.b.t];k=d.k;inner=bldArt(d.k,d.c,p.b.lv,outIc(p.b))}
     let badge='';
     if(p.b){const d=B[p.b.t],top=KH[d.k]+(p.b.lv-1)*1.3+14;const out=d.s?null:Object.keys(d.r[p.b.r].o)[0];
       badge=`<g transform="translate(0,${-top})"><g id="bd${i}"><circle r="10.5" fill="#fff" stroke="rgba(0,0,0,.15)"/><circle r="8" fill="none" stroke="#e3eae7" stroke-width="3"/><circle id="rg${i}" r="8" fill="none" stroke="${d.s?'#1f9e62':'#ff6a3d'}" stroke-width="3" stroke-linecap="round" stroke-dasharray="50.3" stroke-dashoffset="50.3" transform="rotate(-90)"/>${out?`<g transform="translate(-5.5,-5.5) scale(.46)">${ICON[out]}</g>`:'<text y="3.5" text-anchor="middle" font-size="10" font-weight="800" fill="#1f9e62" font-family="Nunito,sans-serif">₺</text>'}</g><g id="wn${i}" style="display:none"><circle r="10.5" fill="#d8432f" stroke="#fff" stroke-width="2"/><text y="4.5" text-anchor="middle" font-size="13" font-weight="900" fill="#fff" font-family="Nunito,sans-serif">!</text><g id="wt${i}" class="wtip"><rect x="12" y="-8" rx="6" height="16" width="60" fill="#fff" stroke="#d8432f" stroke-width="1.5"/><text x="17" y="3.6" font-size="9" font-weight="800" fill="#b42318" font-family="Nunito,sans-serif"></text></g></g></g>`}
@@ -986,8 +988,8 @@ function bush(i){const r=[[-.25,-.2],[.2,.15],[.25,-.28],[-.2,.25]];let o='';r.s
 function dayCls(){const h=new Date().getHours();return h>=20||h<6?'night':h>=17?'dusk':''}
 // dünya sınırları ve görünüm
 const WB={x0:gp(E0,E1)[0]-30,x1:gp(E1,E0)[0]+30,y0:gp(E0,E0)[1]-70,y1:gp(E1,E1)[1]+40};
-const CTR=gp(RDS[2],RDS[2]);
-const VW0=470,VWMIN=190,VWMAX=Math.min(WB.x1-WB.x0,820);
+const CTR=gp(3.15,3.15);
+const VW0=470,VWMIN=190,VWMAX=Math.min(WB.x1-WB.x0,1150);
 let vb={x:CTR[0]-VW0/2,y:CTR[1]-330,w:VW0,h:660},pan=null,moved=false;const ptrs=new Map();
 function mapAsp(){const m=$('#mapsvg');if(!m)return 1.4;const r=m.getBoundingClientRect();return r.width?r.height/r.width:1.4}
 function clampVB(){vb.w=Math.min(VWMAX,Math.max(VWMIN,vb.w));const as=mapAsp();vb.h=vb.w*as;
@@ -1293,7 +1295,7 @@ const ACH=[
  ['e4','Milyoner','Toplam ₺10 Mn kazan',()=>S.st.earned>=1e7,30],
  ['b1','Küçük işletme','5 tesise sahip ol',()=>S.plots.filter(p=>p.b).length>=5,5],
  ['b2','Sanayici','10 tesise sahip ol',()=>S.plots.filter(p=>p.b).length>=10,10],
- ['b3','Kent sahibi','16 arsanın hepsini doldur',()=>S.plots.filter(p=>p.b).length>=16,25],
+ ['b3','Kent sahibi','16 arsaya tesis kur',()=>S.plots.filter(p=>p.b).length>=16,25],
  ['u1','Usta','Bir tesisi 5. seviyeye çıkar',()=>S.plots.some(p=>p.b&&p.b.lv>=5),8],
  ['u2','Efsane tesis','Bir tesisi 10. seviyeye çıkar',()=>S.plots.some(p=>p.b&&p.b.lv>=10),20],
  ['l1','Tecrübeli','Seviye 10 ol',()=>S.lv>=10,12],
@@ -1661,7 +1663,7 @@ function update(){
     const cb=$('#capbtn');cb.textContent='Büyüt '+tl(capCost(S.cap));cb.dataset.cost=capCost(S.cap);cb.disabled=S.money<capCost(S.cap);
     $('#turbot').textContent=S.turbo>0?`Turbo açık: ${dur(S.turbo)}`:'Turbo: 3 dk boyunca 2 kat hız';
     $('#turbobtn').disabled=S.turbo>0||S.gems<10;
-    updMap();const op=opened(),bt=S.plots.filter(p=>p.b).length;$('#hudl').textContent=`${bt} tesis · ${op}/16 arsa`;$('#hudr').textContent=S.cr?'Sandık! '+Math.ceil(S.cr.left)+' sn':(S.turbo>0?'Turbo açık':'Seviye '+S.lv);
+    updMap();const op=opened(),bt=S.plots.filter(p=>p.b).length;$('#hudl').textContent=`${bt} tesis · ${op}/${S.plots.length} arsa`;$('#hudr').textContent=S.cr?'Sandık! '+Math.ceil(S.cr.left)+' sn':(S.turbo>0?'Turbo açık':'Seviye '+S.lv);
     S.plots.forEach((p,i)=>{const f=plotInfo(i);if(!f)return;const s=$('#ps'+i);if(!s)return;s.textContent=f.txt;s.classList.toggle('w',!!f.w);$('#pb'+i).style.width=f.pct+'%';$('#pl'+i).classList.toggle('warn',!!f.w)});
   }else if(tab==='pazar'){
     IDS.forEach(id=>{const q=$('#q-'+id);if(!q)return;q.textContent=fmt(S.inv[id]||0);$('#sp-'+id).textContent=tlp(sellP(id));
@@ -1859,6 +1861,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sheet&&sheet.k!=='m
 
 /* ---------- Kayıt ---------- */
 function fix(o){
+  if(o&&o.plots)while(o.plots.length<NPL)o.plots.push({lock:true,b:null});
   if(o&&o.plots)ecoMigrate(o);
   if(o&&o.plots&&!o.onAll){o.plots.forEach(p=>{if(p.b&&B[p.b.t]&&B[p.b.t].s)p.b.on=B[p.b.t].s.it.slice()});o.onAll=1}
   const f=fresh();
