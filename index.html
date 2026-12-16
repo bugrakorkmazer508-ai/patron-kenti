@@ -398,6 +398,9 @@ input[type=number],input[type=text],input[type=email],input[type=password],texta
 .trow.gone{opacity:.45}
 .tsup{border-color:#9a3412!important}.tdem{border-color:#15803d!important}
 #money,#gems,#lvl{white-space:nowrap}#rate{white-space:nowrap;font-size:12px}
+.maplg{position:absolute;left:10px;bottom:10px;background:rgba(16,24,48,.78);color:#fff;font:700 11.5px Nunito,sans-serif;border-radius:10px;padding:5px 8px;display:flex;gap:6px;align-items:center;pointer-events:none}
+.maplg b{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;background:#d8432f;flex:none}
+.whybox{background:rgba(216,67,47,.14);border:2px solid #d8432f;border-radius:14px;padding:10px 12px;margin:0 0 12px}.whybox b{color:#ff8a7a}.whybox p{margin:4px 0 8px;font-size:14px}
 </style>
 </head>
 <body>
@@ -936,7 +939,7 @@ function mapSVG(){
     if(p.lock){k='lock';const li=S.plots.filter((q,j)=>q.lock&&j<i).length;inner=li<2?bldArt('lock'):bush(i)}else if(!p.b){k='empty';inner=bldArt('empty')}else{const d=B[p.b.t];k=d.k;inner=bldArt(d.k,d.c,p.b.lv,outIc(p.b))}
     let badge='';
     if(p.b){const d=B[p.b.t],top=KH[d.k]+(p.b.lv-1)*1.3+14;const out=d.s?null:Object.keys(d.r[p.b.r].o)[0];
-      badge=`<g transform="translate(0,${-top})"><g id="bd${i}"><circle r="10.5" fill="#fff" stroke="rgba(0,0,0,.15)"/><circle r="8" fill="none" stroke="#e3eae7" stroke-width="3"/><circle id="rg${i}" r="8" fill="none" stroke="${d.s?'#1f9e62':'#ff6a3d'}" stroke-width="3" stroke-linecap="round" stroke-dasharray="50.3" stroke-dashoffset="50.3" transform="rotate(-90)"/>${out?`<g transform="translate(-5.5,-5.5) scale(.46)">${ICON[out]}</g>`:'<text y="3.5" text-anchor="middle" font-size="10" font-weight="800" fill="#1f9e62" font-family="Nunito,sans-serif">₺</text>'}</g><g id="wn${i}" style="display:none"><circle r="10.5" fill="#d8432f" stroke="#fff" stroke-width="2"/><text y="4.5" text-anchor="middle" font-size="13" font-weight="900" fill="#fff" font-family="Nunito,sans-serif">!</text></g></g>`}
+      badge=`<g transform="translate(0,${-top})"><g id="bd${i}"><circle r="10.5" fill="#fff" stroke="rgba(0,0,0,.15)"/><circle r="8" fill="none" stroke="#e3eae7" stroke-width="3"/><circle id="rg${i}" r="8" fill="none" stroke="${d.s?'#1f9e62':'#ff6a3d'}" stroke-width="3" stroke-linecap="round" stroke-dasharray="50.3" stroke-dashoffset="50.3" transform="rotate(-90)"/>${out?`<g transform="translate(-5.5,-5.5) scale(.46)">${ICON[out]}</g>`:'<text y="3.5" text-anchor="middle" font-size="10" font-weight="800" fill="#1f9e62" font-family="Nunito,sans-serif">₺</text>'}</g><g id="wn${i}" style="display:none"><circle r="10.5" fill="#d8432f" stroke="#fff" stroke-width="2"/><text y="4.5" text-anchor="middle" font-size="13" font-weight="900" fill="#fff" font-family="Nunito,sans-serif">!</text><g id="wt${i}" class="wtip"><rect x="12" y="-8" rx="6" height="16" width="60" fill="#fff" stroke="#d8432f" stroke-width="1.5"/><text x="17" y="3.6" font-size="9" font-weight="800" fill="#b42318" font-family="Nunito,sans-serif"></text></g></g></g>`}
     s+=`<g transform="translate(${x},${y})" class="pl" data-a="plot" data-i="${i}" role="button" aria-label="Arsa ${i+1}"><g id="g${i}" class="${p.b?'':'idle'}">${grass(.98)}${inner}</g>${badge}</g>`;
   });
   // bonus sandık
@@ -963,9 +966,11 @@ document.addEventListener('click',e=>{if(moved&&e.target.closest&&e.target.close
 document.addEventListener('wheel',e=>{const m=e.target.closest&&e.target.closest('#mapsvg');if(!m)return;e.preventDefault();const[cx,cy]=svgPt(e);zoomAt(e.deltaY>0?1.15:1/1.15,cx,cy)},{passive:false});
 function renderMap(){const m=$('#mapw');if(m)m.querySelector('.mapin').innerHTML=mapSVG()}
 function updMap(){
+  const lg=$('#maplg');if(lg)lg.hidden=!S.plots.some((p,i)=>p.b&&plotInfo(i).w);
   S.plots.forEach((p,i)=>{if(!p.b)return;const f=plotInfo(i),g=$('#g'+i);if(!g)return;
     g.classList.toggle('on',!f.w);const rg=$('#rg'+i);if(rg)rg.setAttribute('stroke-dashoffset',(50.3*(1-Math.min(1,f.pct/100))).toFixed(1));
-    $('#bd'+i).style.display=f.w?'none':'';$('#wn'+i).style.display=f.w?'':'none'});
+    $('#bd'+i).style.display=f.w?'none':'';$('#wn'+i).style.display=f.w?'':'none';
+    if(f.w){const t=$('#wt'+i);if(t){const tx=wnShort(i),te=t.querySelector('text');if(te.textContent!==tx){te.textContent=tx;t.querySelector('rect').setAttribute('width',(tx.length*5+12).toFixed(0))}}}});
 }
 /* Olay efektleri */
 let FXQ=[];
@@ -1431,6 +1436,7 @@ function toast(t,c=''){const e=document.createElement('div');e.className='toast 
 function cup(c,s=64){return `<svg viewBox="0 0 64 64" width="${s}" height="${s}"><path d="M18 8h28v14a14 14 0 01-28 0z" fill="${c}" stroke="rgba(0,0,0,.25)" stroke-width="2"/><path d="M18 12H8a10 10 0 0010 12M46 12h10a10 10 0 01-10 12" fill="none" stroke="${c}" stroke-width="4"/><rect x="29" y="36" width="6" height="10" fill="${c}"/><rect x="20" y="46" width="24" height="8" rx="2" fill="${c}" stroke="rgba(0,0,0,.25)" stroke-width="2"/><path d="M27 16l5-3 5 3" stroke="#fff" stroke-width="2.5" fill="none" opacity=".7"/></svg>`}
 function setH(el,h){if(el&&el._h!==h){el._h=h;el.innerHTML=h}}
 
+function wnShort(i){const b=S.plots[i].b,d=B[b.t];if(d.s)return 'Raf boş: ürün yok';if(b.st===2)return 'Depo dolu';const r=d.r[b.r];if(r.i){const m=Object.keys(r.i).filter(id=>(S.inv[id]||0)<r.i[id]).map(id=>IT[id].n);if(m.length)return m.slice(0,2).join(', ')+' lazım'}return 'Durdu'}
 function plotInfo(i){
   const p=S.plots[i],b=p.b;if(!b)return null;const d=B[b.t];
   if(d.s){
@@ -1450,7 +1456,7 @@ function plotHTML(p,i){
 }
 function vSehir(){
   return `<div id="taskbar"></div>
-  <div class="mapw ${dayCls()}" id="mapw"><div class="cloud" style="top:8%;animation-duration:70s;animation-delay:-20s"></div><div class="cloud" style="top:22%;animation-duration:95s;animation-delay:-60s;transform:scale(.7)"></div><div class="cloud" style="top:4%;animation-duration:120s;animation-delay:-90s"></div><div class="mapin"></div><div class="maphud"><span id="hudl"></span><span id="hudr"></span></div><div class="zoom"><button data-a="zin" aria-label="Yakınlaştır">+</button><span id="zlv">100%</span><button data-a="zout" aria-label="Uzaklaştır">−</button></div><div class="birds"><svg viewBox="0 0 40 12" width="40"><path d="M2 6q4-4 8 0q4-4 8 0M22 4q3-3 6 0q3-3 6 0" stroke="#33424a" stroke-width="1.4" fill="none"/></svg></div></div>
+  <div class="mapw ${dayCls()}" id="mapw"><div class="cloud" style="top:8%;animation-duration:70s;animation-delay:-20s"></div><div class="cloud" style="top:22%;animation-duration:95s;animation-delay:-60s;transform:scale(.7)"></div><div class="cloud" style="top:4%;animation-duration:120s;animation-delay:-90s"></div><div class="mapin"></div><div class="maphud"><span id="hudl"></span><span id="hudr"></span></div><div class="maplg" id="maplg" hidden><b>!</b> Durdu, dokun: çözümü gör</div><div class="zoom"><button data-a="zin" aria-label="Yakınlaştır">+</button><span id="zlv">100%</span><button data-a="zout" aria-label="Uzaklaştır">−</button></div><div class="birds"><svg viewBox="0 0 40 12" width="40"><path d="M2 6q4-4 8 0q4-4 8 0M22 4q3-3 6 0q3-3 6 0" stroke="#33424a" stroke-width="1.4" fill="none"/></svg></div></div>
   <div class="tools">
     <div class="pill"><div class="tx">Depo <b id="capt"></b><div class="meter" id="capm"><i id="capb"></i></div></div><button class="btn sm sec" data-a="cap" id="capbtn"></button></div>
     <div class="pill"><div class="tx" id="turbot">Turbo: 3 dk boyunca 2 kat hız</div><button class="btn sm gold" data-a="turbo" id="turbobtn">10 elmas</button></div>
@@ -1620,9 +1626,11 @@ function renderSheet(){
   if(!d.s){const out=Object.keys(d.r[b.r].o)[0];const uses=[];for(const t in B){const x=B[t];if(x.r)x.r.forEach(r=>{if(r.i&&r.i[out])uses.push(x.n)});if(x.s&&x.s.it.includes(out))uses.push(x.n)}
     h+=`<div class="flow"><b>${IT[out].n} nereye gider?</b><div class="chips">${[...new Set(uses)].map(n=>`<span class="chip">${n}${has(Object.keys(B).find(t=>B[t].n===n))?' ✓':''}</span>`).join('')||'<span class="hint">Doğrudan pazara ve siparişlere satılır</span>'}</div><p class="hint" style="margin:6px 0 0">Pazarda şu an ${tlp(sellP(out))} · Elinde ${fmt(S.inv[out]||0)}</p></div>`}
   if(d.s){
+    if(!b.on.some(id=>(S.inv[id]||0)>0))h+=`<div class="whybox"><b>⚠ Rafta satacak ürün yok</b><p>Bu dükkân ${d.s.it.slice(0,4).map(id=>IT[id].n).join(', ')} satar ama deponda hiç yok. Üret ya da toptancıdan ucuza al.</p><div class="row2"><button class="btn sm ok" data-a="go" data-v="ticaret">Toptancıdan al</button><button class="btn sm blue" data-a="go" data-v="pazar">Pazardan al</button></div></div>`;
     h+=`<p class="hint" style="margin:0 0 8px">${dur(d.s.iv/spd(b))}’de bir ürün satar. Fiyatlar pazarın ${nf1.format(d.s.mk*(1+0.05*(b.lv-1)))} katı. Açık ürünlerden en pahalısı önce satılır. Fabrikada kullanacağın ürünleri kapatabilirsin.</p><div class="bar" style="margin-bottom:10px"><i id="sbar"></i></div>`;
     d.s.it.forEach(id=>{const on=b.on.includes(id);h+=`<div class="srow">${ic(id)}<div class="tx"><b>${IT[id].n}</b><small>Stok <span id="ss-${id}"></span> · Raf fiyatı <span id="sr-${id}"></span></small></div><button class="tg ${on?'on':''}" data-a="shopt" data-i="${i}" data-id="${id}">${on?'Satışta':'Kapalı'}</button></div>`});
   }else{
+    {const f=plotInfo(i);if(f.w){const r=d.r[b.r],miss=r.i?Object.keys(r.i).filter(id=>(S.inv[id]||0)<r.i[id]):[];h+=`<div class="whybox"><b>⚠ Bu tesis şu an durdu</b><p>${b.st===2?'Depon dolu, ürettiğini koyacak yer yok. Depoyu büyüt ya da ürün sat.':'Üretmek için gereken girdi yok: '+miss.map(id=>IT[id].n+' ('+fmt(S.inv[id]||0)+'/'+r.i[id]+')').join(', ')+'.'}</p><div class="row2">${b.st===2?'<button class="btn sm blue" data-a="cap">Depoyu büyüt</button><button class="btn sm sec" data-a="go" data-v="pazar">Pazarda sat</button>':'<button class="btn sm ok" data-a="go" data-v="ticaret">Toptancıdan al</button><button class="btn sm blue" data-a="go" data-v="pazar">Pazardan al</button>'}</div></div>`}}
     h+=`<div class="bar" style="margin-bottom:6px"><i id="sbar"></i></div><p class="hint" id="sst" style="margin:0 0 10px"></p><div class="grp" style="margin-top:0">Üretim seç</div>`;
     d.r.forEach((r,k)=>{const lk=(r.lv||1)>S.lv;
       h+=`<button class="rc ${k===b.r?'sel':''} ${lk?'lk':''}" data-a="${lk?'':'recipe'}" data-i="${i}" data-r="${k}" ${lk?'disabled':''}><div class="chips">${r.i?chips(r.i)+'<span class="arrow">→</span>':''}${chips(r.o)}</div><div class="meta"><span>${nf1.format(r.t/spd(b))} sn</span><span id="rp${k}">${lk?'Seviye '+r.lv+'’de açılır':''}</span></div></button>`});
@@ -1653,7 +1661,7 @@ addEventListener('pointerdown',()=>{if(S&&S.snd!==false)ac()},{once:true});
 /* ---------- Eylemler ---------- */
 const A={
   tab:t=>{tab=t.dataset.v;confirmReset=false;render();scrollTo(0,0)},
-  go:t=>{if(sheet&&sheet.k==='menu')closeSheet();tab=t.dataset.v;confirmReset=false;render();scrollTo(0,0)},
+  go:t=>{if(sheet&&sheet.k!=='modal')closeSheet();tab=t.dataset.v;confirmReset=false;render();scrollTo(0,0)},
   cat:t=>{if(sheet&&sheet.k==='menu')closeSheet();cat=t.dataset.v;tab='kat';render();scrollTo(0,0)},
   menu:()=>openSheet({k:'menu'}),
   newb:t=>{const i=S.plots.findIndex(p=>!p.lock&&!p.b);if(i<0){const l=S.plots.findIndex(p=>p.lock);if(l<0){toast('Tüm arsalar dolu','b');sfx('bad');return}toast('Boş arsan yok, önce arsa al','b');openSheet({k:'plot',i:l});return}openSheet({k:'plot',i,f:t.dataset.v})},
