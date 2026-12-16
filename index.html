@@ -388,6 +388,16 @@ input[type=number],input[type=text],input[type=email],input[type=password],texta
 .sqw{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;min-width:84px}
 .sqw b{font:800 13px Nunito,sans-serif;color:#fff;margin-top:4px}.sqw small{font:700 11.5px Nunito,sans-serif;color:#9fb0d0}
 .sqw small.ok{color:#41e08a}.sqw small.no{color:#ff8a8a}
+.ban.wide2{grid-column:1/-1;height:84px;flex-direction:row;gap:12px;justify-content:center}
+.ban.wide2 .i3{width:46px;height:46px}.ban.wide2 b{font-size:16px}
+.h3s{font:800 19px "Baloo 2",sans-serif;color:#fff;margin:14px 4px 8px}
+.trow{display:grid;grid-template-columns:36px minmax(0,1fr) auto;grid-template-areas:"i n p" "b b b";gap:6px 10px;align-items:center;padding:10px 0;border-top:1px solid rgba(255,255,255,.08)}
+.trow:first-of-type{border-top:0}.trow>.ic{grid-area:i}.trow .tn{grid-area:n;min-width:0}.trow .tp{grid-area:p;text-align:right}.trow .tb{grid-area:b;display:flex;gap:6px;justify-content:flex-end}
+.trow .tn b{display:block}.trow .tn small{color:#9fb0d0;font-size:12px}.trow .tn small .g{color:#41e08a}
+.trow .tp b{display:block;font-size:17px;color:#ffd15c}.trow .tp small{display:block;font-size:11.5px;color:#9fb0d0}.trow .tp small.up{color:#41e08a}
+.trow.gone{opacity:.45}
+.tsup{border-color:#9a3412!important}.tdem{border-color:#15803d!important}
+#money,#gems,#lvl{white-space:nowrap}#rate{white-space:nowrap;font-size:12px}
 </style>
 </head>
 <body>
@@ -797,7 +807,7 @@ function step(dt){
       while(b.pr>=d.s.iv&&g++<30){
         const id=pickSale(b);
         if(!id){b.pr=d.s.iv;b.st=1;break}
-        S.inv[id]--;const rv=retail(id,b);earn(rv,'shop');b.er=(b.er||0)+rv;b.ns=(b.ns||0)+1;S.ds.sold++;if(!sim)FXQ.push(['s',pi,id,rv]);S.st.sold++;b.pr-=d.s.iv;b.st=0;
+        S.inv[id]--;const rv=retail(id,b);earn(rv,'shop');if(S.trd&&S.trd.cost&&S.trd.cost[id]){S.trd.prof+=rv-S.trd.cost[id];if(!(S.inv[id]>0))delete S.trd.cost[id]}b.er=(b.er||0)+rv;b.ns=(b.ns||0)+1;S.ds.sold++;if(!sim)FXQ.push(['s',pi,id,rv]);S.st.sold++;b.pr-=d.s.iv;b.st=0;
       }
       return;
     }
@@ -827,7 +837,7 @@ function step(dt){
   // siparişler
   S.ord.forEach((o,i)=>{if(o.cd!=null){o.cd-=dt;if(o.cd<=0)S.ord[i]=genOrder()}else{o.left-=dt;if(o.left<=0){S.ord[i]={cd:20};if(!sim)toast(o.c+' siparişinden vazgeçti','b')}}});
   if(S.loan>0)S.loan*=1+0.00008*dt;
-  bankTick(dt);borTick(dt);
+  bankTick(dt);borTick(dt);trdTick(dt);
   if(!sim){if(S.cr){S.cr.left-=dt;if(S.cr.left<=0){S.cr=null;if(tab==='sehir')renderMap()}}else{S.crT-=dt;if(S.crT<=0){S.crT=R(60,120);spawnCrate()}}}
 }
 function genOrder(){
@@ -1070,6 +1080,7 @@ function vEv(){
    <button class="ban" style="--b1:#2f9e44;--b2:#1b6b2c" data-a="go" data-v="lig">${ICN.podium()}<b>CEO Ligi</b></button>
    <button class="ban" style="--b1:#2b6be0;--b2:#173f99" data-a="go" data-v="pazar">${ICN.chart()}<b>Piyasa</b></button>
    <button class="ban" style="--b1:#e0822b;--b2:#a3501a" data-a="go" data-v="sehir">${ICN.tower()}<b>Şehir Haritası</b></button>
+   <button class="ban wide2" style="--b1:#ea580c;--b2:#9a3412" data-a="go" data-v="ticaret">${ICN.truck()}<b>Toptan Ticaret · Ucuza al, pahalıya sat</b></button>
    <button class="ban" style="--b1:#6a4be0;--b2:#3a238f" data-a="go" data-v="arge">${ICN.flask()}<b>Ar-Ge</b></button>
    <button class="ban" style="--b1:#15936a;--b2:#0b5a40" data-a="go" data-v="borsa">${ICN.stock()}<b>Borsa</b></button>
   </div>
@@ -1288,7 +1299,7 @@ Object.assign(ICN,{
  medal:()=>`<svg viewBox="0 0 40 40" class="i3">${GD}<path d="M12 3h6l4 12h-6zM28 3h-6l-4 12h6z" fill="#e5484d"/><circle cx="20" cy="25" r="11" fill="url(#gGold)" stroke="#a87400" stroke-width="1.5"/><path d="M20 18l2.2 4.5 5 .7-3.6 3.5.9 5L20 29.4l-4.5 2.3.9-5-3.6-3.5 5-.7z" fill="#fff6c8"/></svg>`,
  users:()=>`<svg viewBox="0 0 40 40" class="i3">${GD}<circle cx="14" cy="13" r="6" fill="#ffd2a6"/><path d="M3 34c0-7 5-11 11-11s11 4 11 11z" fill="url(#gBlue)"/><circle cx="27" cy="15" r="5" fill="#f3c08f"/><path d="M19 34c1-6 4-9 8-9s9 3 10 9z" fill="#2f9e44"/></svg>`
 });
-MENU.splice(6,0,['go','arge','Ar-Ge',()=>ICN.flask()],['go','borsa','Borsa',()=>ICN.stock()]);
+MENU.splice(6,0,['go','ticaret','Toptan Ticaret',()=>ICN.truck()],['go','arge','Ar-Ge',()=>ICN.flask()],['go','borsa','Borsa',()=>ICN.stock()]);
 MENU.splice(MENU.length-1,0,['go','dunya','Dünya Sırası',()=>ICN.users()]);
 
 /* ---------- Bulut kaydı ve hesap (Firebase) ---------- */
@@ -1373,6 +1384,47 @@ function vDunya(){
   <section class="card"><div class="ch"><h2>En değerli 50 şirket</h2><button class="btn sm sec" data-a="brefresh">Yenile</button></div>${CL.board==null?'<p class="hint">Yükleniyor…</p>':rows||'<p class="hint">Henüz kimse yok. İlk sen ol!</p>'}</section>`;
 }
 
+/* ---------- v7: toptan al-sat ticareti ---------- */
+const TSUP=[['İzmir Hali','Meyve, sebze ve tarım ürünleri'],['Konya Ovası Kooperatifi','Tahıl ve hammadde'],['Bursa Toptancılar Çarşısı','Tekstil ve gıda'],['Mersin Limanı','İthal mallar'],['Gaziantep Sanayi Sitesi','Sanayi ürünleri'],['Trabzon Pazarı','Karadeniz ürünleri']];
+const TBUY=[['Ankara Otel Zinciri'],['Antalya Tatil Köyü'],['İstanbul Market Zinciri'],['Eskişehir Üniversite Kantini'],['Samsun Lojistik'],['Kayseri Fabrikası']];
+const TREF=180;
+function trdItems(){const u=new Set(unlockedItems());IDS.forEach(id=>{if(IT[id].tier<2||S.lv>=4)u.add(id)});return [...u]}
+function trdQty(id,k){const bp=IT[id].p/ECO;return Math.max(5,Math.round((bp<=8?60:bp<20?35:bp<60?18:8)*k*R(.7,1.3)*(1+S.lv*.08)))}
+function trdGen(){
+  const pool=trdItems(),pick=n=>pool.slice().sort(()=>Math.random()-.5).slice(0,n);
+  const si=TSUP.map((_,i)=>i).sort(()=>Math.random()-.5).slice(0,4),bi=TBUY.map((_,i)=>i).sort(()=>Math.random()-.5).slice(0,3);
+  S.trd={t:TREF,prof:(S.trd&&S.trd.prof)||0,vol:(S.trd&&S.trd.vol)||0,cost:(S.trd&&S.trd.cost)||{},
+    sup:si.map(c=>({c,it:pick(4).map(id=>({id,m:+R(.5,.88).toFixed(3),q:trdQty(id,1)}))})),
+    dem:bi.map(c=>({c,it:pick(3).map(id=>({id,m:+R(1.12,1.45).toFixed(3),q:trdQty(id,.7)}))}))};
+}
+function trdTick(dt){if(!S.trd||!S.trd.sup)trdGen();S.trd.t-=dt;if(S.trd.t<=0){trdGen();if(!sim&&tab==='ticaret')render();if(!sim)toast('Yeni toptan ticaret teklifleri geldi','y')}}
+const trdBuyP=(o)=>price(o.id)*o.m;
+const trdSellP=(o)=>price(o.id)*o.m;
+function shopsFor(id){return [...new Set(S.plots.filter(p=>p.b&&B[p.b.t].s&&B[p.b.t].s.it.includes(id)).map(p=>B[p.b.t].n))]}
+function shopsCan(id){return Object.values(B).filter(d=>d.s&&d.s.it.includes(id)).map(d=>d.n)}
+function vTicaret(){
+  if(!S.trd||!S.trd.sup)trdGen();const T=S.trd;
+  const row=(o,k,j,buy)=>{const p=buy?trdBuyP(o):trdSellP(o),pc=Math.round((o.m-1)*100),sh=shopsFor(o.id),can=shopsCan(o.id),ac=T.cost[o.id];
+    return `<div class="trow ${o.q<=0?'gone':''}">${ic(o.id)}<div class="tn"><b>${IT[o.id].n}</b><small>${buy?(sh.length?'<span class="g">Mağazanda satılır: '+sh.join(', ')+'</span>':can.length?'Satan dükkân: '+can.slice(0,2).join(', '):'Pazara veya siparişe satılır'):`Elinde <span id="th-${o.id}-${k}"></span>${ac?' · Alış ort. '+tlp(ac):''}`}</small></div>
+      <div class="tp"><b>${tlp(p)}</b><small class="${buy?'up':'up'}">${buy?'Piyasadan %'+Math.abs(pc)+' ucuz':'Piyasadan %'+pc+' pahalı'}</small><small>${o.q>0?(buy?'Stok ':'İstek ')+fmt(o.q):'Tükendi'}</small></div>
+      <div class="tb">${buy?`<button class="btn sm ok" data-a="tbuy" data-k="${k}" data-j="${j}" data-q="10" id="tb1-${k}-${j}">Al 10</button><button class="btn sm" data-a="tbuy" data-k="${k}" data-j="${j}" data-q="max" id="tb2-${k}-${j}">En çok</button>`:`<button class="btn sm sec" data-a="tsell" data-k="${k}" data-j="${j}" data-q="10" id="ts1-${k}-${j}">Sat 10</button><button class="btn sm gold" data-a="tsell" data-k="${k}" data-j="${j}" data-q="max" id="ts2-${k}-${j}">Hepsini</button>`}</div></div>`};
+  return `<section class="card hero2" style="--h1:#c2410c;--h2:#7c2d12">${ICN.truck()}<div><h2>Toptan Ticaret</h2><p class="hint">Şehirlerdeki toptancılardan ucuza al. Sonra mağazanda yüksek kârla sat ya da aşağıdaki alıcılara piyasanın üstünde bir fiyatla sat.</p></div></section>
+  <section class="card"><div class="row3"><div class="mini"><small>Ticaret kârı</small><b id="tpr"></b></div><div class="mini"><small>İşlem hacmi</small><b id="tvo"></b></div><div class="mini"><small>Yeni teklifler</small><b id="tti"></b></div></div>
+   <div class="kv" style="margin-top:8px"><span>Depo</span><b id="tdp"></b></div><button class="btn sec wide" data-a="trefresh" id="trf">5 elmasla teklifleri hemen yenile</button></section>
+  <h3 class="h3s">Tedarikçiler · ucuza al</h3>
+  ${T.sup.map((s,k)=>`<section class="card tsup"><div class="ch"><h2>${TSUP[s.c][0]}</h2><span class="tag2">${ICN.pin()} ${TSUP[s.c][1]}</span></div>${s.it.map((o,j)=>row(o,k,j,true)).join('')}</section>`).join('')}
+  <h3 class="h3s">Alıcılar · pahalıya sat</h3>
+  ${T.dem.map((s,k)=>`<section class="card tdem"><div class="ch"><h2>${TBUY[s.c][0]}</h2><span class="tag2">Peşin öder</span></div>${s.it.map((o,j)=>row(o,k,j,false)).join('')}</section>`).join('')}
+  <p class="hint" style="text-align:center">Mağazaların sattığı ürünü pazar fiyatının 1,3–1,6 katına satar. Ucuza aldığın malı mağazana koymak en kârlı yoldur.</p>`;
+}
+function updTicaret(){
+  const T=S.trd;if(!T)return;const fr=capOf(S.cap)-invTot();
+  $('#tpr').textContent=(T.prof>=0?'+':'')+tl(T.prof);$('#tpr').className=T.prof>=0?'up':'dn';$('#tvo').textContent=tl(T.vol);$('#tti').textContent=dur(T.t);
+  $('#tdp').textContent=fmt(invTot())+' / '+fmt(capOf(S.cap))+' ('+fmt(Math.max(0,fr))+' boş)';$('#trf').disabled=S.gems<5;
+  T.sup.forEach((s,k)=>s.it.forEach((o,j)=>{const p=trdBuyP(o),b1=$('#tb1-'+k+'-'+j),b2=$('#tb2-'+k+'-'+j);if(!b1)return;const can=Math.min(o.q,fr,Math.floor(S.money/p));b1.disabled=can<10;b2.disabled=can<1;b2.textContent=can>0?'Al '+fmt(can):'En çok'}));
+  T.dem.forEach((s,k)=>s.it.forEach((o,j)=>{const h=S.inv[o.id]||0,e=$('#th-'+o.id+'-'+k);if(e)e.textContent=fmt(h);const b1=$('#ts1-'+k+'-'+j),b2=$('#ts2-'+k+'-'+j);if(!b1)return;const can=Math.min(o.q,h);b1.disabled=can<10;b2.disabled=can<1;b2.textContent=can>0?'Sat '+fmt(can):'Hepsini'}));
+}
+
 /* ---------- Arayüz ---------- */
 let tab='ev',mf='all',sheet=null,modalQ=[],sim=false,confirmSell=-1,confirmReset=false;
 function toast(t,c=''){const e=document.createElement('div');e.className='toast '+c;e.textContent=t;$('#toasts').appendChild(e);setTimeout(()=>e.remove(),3200);while($('#toasts').children.length>3)$('#toasts').firstChild.remove()}
@@ -1416,7 +1468,7 @@ function vPazar(){
   const un=new Set(unlockedItems());
   const F=[['all','Hepsi'],['have','Elimdekiler'],['0','Hammadde'],['1','Yarı mamul'],['2','Ürün']];
   const list=IDS.filter(id=>mf==='all'||(mf==='have'?(S.inv[id]||0)>0:IT[id].tier==+mf));
-  return `<h2>Toptan pazar</h2><p class="sub">Fiyatlar her an değişir. Pazara satış %20 düşük, alış %20 yüksek fiyattan yapılır.</p>
+  return `<button class="ban wide2" style="--b1:#ea580c;--b2:#9a3412;height:78px;width:100%;margin-bottom:12px" data-a="go" data-v="ticaret">${ICN.truck()}<b>Şehir toptancılarından daha ucuza al →</b></button><h2>Toptan pazar</h2><p class="sub">Fiyatlar her an değişir. Pazara satış %20 düşük, alış %20 yüksek fiyattan yapılır.</p>
   <div class="filters">${F.map(([k,n])=>`<button class="${mf===k?'on':''}" data-a="mf" data-v="${k}">${n}</button>`).join('')}</div>
   ${list.map(id=>`<div class="mrow">${ic(id)}<div class="mn"><b>${IT[id].n}</b>${un.has(id)?'':'<small>Henüz üretilemiyor</small><br>'}<small>Elinde <span id="q-${id}"></span> · Satış <span id="sp-${id}"></span></small></div><svg viewBox="0 0 100 30" preserveAspectRatio="none" id="sk-${id}"></svg><div class="mp"><b id="p-${id}"></b><small id="c-${id}"></small></div><div class="mb"><button class="btn sm sec" data-a="sell" data-id="${id}" data-q="10" id="s1-${id}">Sat 10</button><button class="btn sm" data-a="sell" data-id="${id}" data-q="all" id="s2-${id}">Tümü</button><button class="btn sm ok" data-a="buy" data-id="${id}" data-q="10" id="b1-${id}">Al 10</button></div></div>`).join('')}
   ${list.length?'':'<div class="empty-ord">Burada gösterilecek ürün yok.</div>'}`;
@@ -1453,7 +1505,7 @@ function vSirket(){
   </div>`;
 }
 function render(){
-  const V={ev:vEv,kat:vKat,banka:vBanka,odul:vOdul,sehir:vSehir,pazar:vPazar,siparis:vSiparis,lig:vLig,sirket:vSirket,arge:vArge,borsa:vBorsa,dunya:vDunya};
+  const V={ticaret:vTicaret,ev:vEv,kat:vKat,banka:vBanka,odul:vOdul,sehir:vSehir,pazar:vPazar,siparis:vSiparis,lig:vLig,sirket:vSirket,arge:vArge,borsa:vBorsa,dunya:vDunya};
   $('#main').innerHTML=V[tab]();if(tab==='sehir'){renderMap();applyVB()}
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===tab||(tab==='kat'&&b.dataset.v==='ev')));
   update();
@@ -1528,7 +1580,7 @@ function update(){
     $('#loan').textContent=tl(S.loan);$('#llim').textContent=tl(lm);
     $('#lbtn').textContent='Kredi çek '+tl(Math.floor(lm/4/1000)*1000);$('#lbtn').disabled=lm<4000;$('#rbtn').disabled=S.loan<=0||S.money<1;
   }
-  updExtra();
+  updExtra();if(tab==='ticaret')updTicaret();
   if(sheet)updSheet();
   if(levelUp){levelUp=false;onLevel()}
   if(modalQ.length&&!sheet)showModal();
@@ -1662,6 +1714,20 @@ Object.assign(A,{
   logout:async()=>{await cloudPush(true);await CL.fb.A.signOut(CL.fb.auth);closeSheet();toast('Çıkış yapıldı. Bu cihazdaki kayıt duruyor.');render()},
   csave:async()=>{while(CL.busy)await new Promise(r=>setTimeout(r,200));await cloudPush(true);toast(CL.st==='ok'?'Buluta kaydedildi':'Kaydedilemedi: '+CL.err,CL.st==='ok'?'g':'b');update()},
   brefresh:()=>{CL.boardT=0;boardLoad()}
+});
+
+Object.assign(A,{
+  tbuy:t=>{const T=S.trd,o=T.sup[+t.dataset.k].it[+t.dataset.j],p=trdBuyP(o),fr=capOf(S.cap)-invTot();
+    let q=t.dataset.q==='max'?Math.min(o.q,fr,Math.floor(S.money/p)):Math.min(10,o.q);
+    if(q<1||S.money<p*q){toast(fr<1?'Depon dolu, önce depoyu büyüt':'Yeterli paran yok','b');sfx('bad');wiggle(t);return}
+    if(q>fr){toast('Depoda sadece '+fmt(fr)+' birim yer var','b');sfx('bad');wiggle(t);return}
+    const h=S.inv[o.id]||0,c0=T.cost[o.id]||price(o.id)*0.8;T.cost[o.id]=(c0*h+p*q)/(h+q);
+    S.money-=p*q;S.inv[o.id]=h+q;o.q-=q;T.vol+=p*q;sfx('cash');burst(...ctr(t),['#fb923c','#fff'],10,50);toast(fmt(q)+' '+IT[o.id].n+' alındı: '+tl(p*q),'g');render()},
+  tsell:t=>{const T=S.trd,o=T.dem[+t.dataset.k].it[+t.dataset.j],p=trdSellP(o),h=S.inv[o.id]||0;
+    let q=t.dataset.q==='max'?Math.min(o.q,h):Math.min(10,o.q,h);if(q<1)return;
+    const c=T.cost[o.id]||price(o.id)*0.8;S.inv[o.id]=h-q;o.q-=q;T.prof+=(p-c)*q;T.vol+=p*q;if(!(S.inv[o.id]>0))delete T.cost[o.id];
+    earn(p*q,'mkt');const[x,y]=ctr(t);floatTxt(x,y,'+'+tl(p*q),'gold');flyTo(x,y,6);sfx('cash');toast(fmt(q)+' '+IT[o.id].n+' satıldı: '+tl(p*q),'g');render()},
+  trefresh:()=>{if(S.gems<5)return;S.gems-=5;const keep={prof:S.trd.prof,vol:S.trd.vol,cost:S.trd.cost};trdGen();Object.assign(S.trd,keep);sfx('up');toast('Yeni teklifler geldi','y');render()}
 });
 document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t||t.disabled||!t.dataset.a)return;const f=A[t.dataset.a];if(f){if(t.tagName==='BUTTON'&&!['claim','deliver','sell','crate','daily','build','up','buyplot','cap','turbo'].includes(t.dataset.a))sfx('tap');f(t)}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sheet&&sheet.k!=='modal')closeSheet();if(e.key==='Enter'&&e.target.id==='nm0')A.start();if(e.key==='Enter'&&e.target.id==='lpw')A.elogin()});
