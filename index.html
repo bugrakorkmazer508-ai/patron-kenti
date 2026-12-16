@@ -1363,6 +1363,7 @@ Object.assign(ICN,{
 });
 MENU.splice(6,0,['go','ticaret','Toptan Ticaret',()=>ICN.truck()],['go','arge','Ar-Ge',()=>ICN.flask()],['go','borsa','Borsa',()=>ICN.stock()]);
 MENU.splice(MENU.length-1,0,['go','dunya','Dünya Sırası',()=>ICN.users()]);
+MENU.splice(0,0,['go','yonetici','Yönetici',()=>ICN.gear()]);
 
 /* ---------- Bulut kaydı ve hesap (Firebase) ---------- */
 const FB_CFG={apiKey:"AIzaSyD8ITomtwTo4G0uklJDBPgPr3_9GY6FwXg",authDomain:"patron-kenti.firebaseapp.com",projectId:"patron-kenti",storageBucket:"patron-kenti.firebasestorage.app",messagingSenderId:"1013358210591",appId:"1:1013358210591:web:b5a084068771236b7b6f2a"};
@@ -1519,6 +1520,7 @@ function vSehir(){
   <div class="mapw ${dayCls()}" id="mapw"><div class="cloud" style="top:8%;animation-duration:70s;animation-delay:-20s"></div><div class="cloud" style="top:22%;animation-duration:95s;animation-delay:-60s;transform:scale(.7)"></div><div class="cloud" style="top:4%;animation-duration:120s;animation-delay:-90s"></div><div class="mapin"></div><div class="maphud"><span id="hudl"></span><span id="hudr"></span></div><div class="maplg" id="maplg" hidden><b>!</b> Durdu, dokun: çözümü gör</div><div class="zoom"><button data-a="zin" aria-label="Yakınlaştır">+</button><span id="zlv">100%</span><button data-a="zout" aria-label="Uzaklaştır">−</button><button data-a="zctr" aria-label="Şehri ortala" style="font-size:17px">⌖</button></div><div class="maphint">Sürükle: şehri gez · İki parmak: yakınlaş</div><div class="birds"><svg viewBox="0 0 40 12" width="40"><path d="M2 6q4-4 8 0q4-4 8 0M22 4q3-3 6 0q3-3 6 0" stroke="#33424a" stroke-width="1.4" fill="none"/></svg></div></div>
   <div class="tools">
     <div class="pill"><div class="tx">Depo <b id="capt"></b><div class="meter" id="capm"><i id="capb"></i></div></div><button class="btn sm sec" data-a="cap" id="capbtn"></button></div>
+    <div class="pill"><div class="tx">Yönetici: duranları çalıştır, rafları doldur</div><button class="btn sm ok" data-a="go" data-v="yonetici">Düzene sok</button></div>
     <div class="pill"><div class="tx" id="turbot">Turbo: 3 dk boyunca 2 kat hız</div><button class="btn sm gold" data-a="turbo" id="turbobtn">10 elmas</button></div>
   </div>
   <div class="secth"><h3>Tesislerin</h3><span class="hint">Arsaya dokunarak yönet</span></div>
@@ -1590,6 +1592,39 @@ function qSync(){const el=$('#qin');if(!el||!sheet||sheet.k!=='qty')return;const
   $('#qtot').textContent=tl(v*f.p);const g=$('#qgo');g.disabled=v<1;g.textContent=v<1?'Miktar gir':(f.buy?'Al':'Sat')+' · '+fmt(v)+' '+f.u}
 document.addEventListener('input',e=>{if(e.target.id==='qin')qSync()});
 document.addEventListener('change',e=>{if(e.target.id==='qin'){const f=sheet&&qInfo(sheet.d);if(f){e.target.value=Math.max(f.mx?1:0,Math.min(f.mx,Math.floor(+e.target.value)||0))}qSync()}});
+/* ---------- v13: Yönetici (şirketi düzene sok) ---------- */
+function mgrPlan(){
+  const P=[],tips=[],cap=capOf(S.cap),inv={...S.inv},res=needRes();let budget=S.money*0.4,spent=0,free=cap-invTot();
+  const own=new Set();S.plots.forEach(p=>{if(p.b&&B[p.b.t].s)B[p.b.t].s.it.forEach(x=>own.add(x))});
+  const ordNeed={};(S.ord||[]).forEach(o=>{if(o&&o.it&&o.cd==null)for(const id in o.it)ordNeed[id]=(ordNeed[id]||0)+o.it[id]});
+  const buyQ=(id,q,why)=>{if(q<1)return 0;const s=bestSrc(id,q);let c=s.c;if(c>budget-spent){q=Math.floor((budget-spent)/s.p);if(q<1)return 0;c=s.p*q}if(q>free){q=Math.floor(free);if(q<1)return 0;c=s.p*q}
+    spent+=c;free-=q;inv[id]=(inv[id]||0)+q;P.push({k:'buy',id,q,src:s.src,c,t:`${why}: ${fmt(q)} ${IT[id].n} al (${s.src==='sup'?s.n:'Piyasa'})`,v:-c});return q};
+  // 1) dükkânlarda kapalı raflar
+  S.plots.forEach((p,i)=>{if(!p.b)return;const d=B[p.b.t];if(!d.s)return;const off=d.s.it.filter(x=>!p.b.on.includes(x));if(off.length)P.push({k:'on',i,t:`${d.n}: kapalı rafları aç (${off.slice(0,3).map(x=>IT[x].n).join(', ')}${off.length>3?'…':''})`,v:0})});
+  // 2) depo doluysa fazlayı sat
+  if(invTot()>=cap*.85){let need=invTot()-cap*.6;
+    const sur=IDS.filter(id=>(inv[id]||0)>0&&!own.has(id)).map(id=>({id,q:Math.max(0,(inv[id]||0)-(res[id]||0)-(ordNeed[id]||0))})).filter(x=>x.q>0).sort((a,b)=>sellP(a.id)-sellP(b.id));
+    sur.forEach(x=>{if(need<=0)return;const q=Math.min(x.q,Math.ceil(need));need-=q;inv[x.id]-=q;free+=q;P.push({k:'sell',id:x.id,q,t:`Depo dolu: fazla ${fmt(q)} ${IT[x.id].n} pazara sat`,v:q*sellP(x.id)})});
+    if(need>0)tips.push('Depo hâlâ çok dolu. Depoyu büyütmeyi düşün (Şehir ekranı · Büyüt).')}
+  // 3) girdisi eksik fabrikalar
+  S.plots.forEach((p,i)=>{if(!p.b)return;const d=B[p.b.t];if(d.s)return;const r=d.r[p.b.r];if(!r.i||p.b.run)return;
+    const miss=Object.keys(r.i).filter(id=>(inv[id]||0)<r.i[id]);if(!miss.length)return;
+    miss.forEach(id=>buyQ(id,r.i[id]*5-(inv[id]||0),d.n+' durdu'))});
+  // 4) rafı boş dükkânlar
+  S.plots.forEach((p,i)=>{if(!p.b)return;const d=B[p.b.t];if(!d.s)return;if(d.s.it.some(x=>(inv[x]||0)>(res[x]||0)))return;
+    const pick=d.s.it.filter(x=>IT[x]).map(x=>({x,r:retail(x,p.b)/bestSrc(x,20).p})).sort((a,b)=>b.r-a.r).slice(0,2);
+    pick.forEach(o=>buyQ(o.x,25,d.n+' rafı boş'))});
+  // öneriler
+  const empty=S.plots.filter(p=>!p.lock&&!p.b).length;if(empty)tips.push(`${empty} boş arsan var. Üzerine tesis kurarsan gelirin artar.`);
+  const fs=S.plots.filter(p=>p.lock).length;if(fs&&S.money>plotCost()*2)tips.push(`Yeni arsa alabilecek paran var (${tl(plotCost())}).`);
+  const cheap=S.plots.map((p,i)=>i).filter(i=>S.plots[i].b).sort((a,b)=>S.plots[a].b.lv-S.plots[b].b.lv)[0];if(cheap!=null&&S.plots[cheap].b.lv<5)tips.push(`En düşük seviyeli tesisin ${B[S.plots[cheap].b.t].n} (Sv ${S.plots[cheap].b.lv}). Yükseltmek hızını artırır.`);
+  if(taskDone&&taskDone())tips.push('Tamamlanmış bir görevin var, ana sayfadan ödülünü al.');
+  return{P,tips,spent}}
+function vYon(){const{P,tips}=mgrPlan(),net=P.reduce((a,x)=>a+x.v,0),stop=S.plots.filter((p,i)=>p.b&&plotInfo(i).w).length,tot=S.plots.filter(p=>p.b).length;
+  return `<section class="card hero2" style="--h1:#0f766e;--h2:#134e4a">${ICN.gear()}<div><h2>Yönetici</h2><p class="hint">Şirketini tarar, duran tesisleri çalıştırır, boş rafları doldurur, dolu depoyu boşaltır. Paranın en fazla %40'ını harcar.</p></div></section>
+  <section class="card"><div class="row3"><div class="mini"><small>Çalışan tesis</small><b>${tot-stop}/${tot}</b></div><div class="mini"><small>Duran</small><b class="${stop?'or':'og'}">${stop}</b></div><div class="mini"><small>Depo</small><b>${Math.round(invTot()/capOf(S.cap)*100)}%</b></div></div></section>
+  <h3 class="h3s">Yapılacaklar</h3><section class="card">${P.length?P.map(x=>`<div class="kv"><span>${esc(x.t)}</span><b class="${x.v<0?'or':'og'}">${x.v?(x.v>0?'+':'−')+tl(Math.abs(x.v)):'Bedava'}</b></div>`).join('')+`<div class="obsum"><span>Toplam</span><b class="${net<0?'or':'og'}">${net>=0?'+':'−'}${tl(Math.abs(net))}</b></div><button class="btn ok wide" data-a="mgrgo">Hepsini düzelt</button>`:'<p>Her şey yolunda, düzeltilecek bir şey yok. 👌</p>'}</section>
+  ${tips.length?`<h3 class="h3s">Öneriler</h3><section class="card">${tips.map(t=>`<p class="hint" style="margin:6px 0">• ${esc(t)}</p>`).join('')}</section>`:''}`}
 function vSiparis(){
   return `<h2>Teslimat siparişleri</h2><p class="sub">Firmalar ürün ister, sen kamyonla teslim edersin. Ödül pazar fiyatının yaklaşık iki katı.</p>
   <div class="row" style="margin:-4px 0 12px"><button class="btn sm gold" data-a="reroll" data-gcost="3">Tüm siparişleri yenile · 3 elmas</button></div>
@@ -1622,7 +1657,7 @@ function vSirket(){
   </div>`;
 }
 function render(){
-  const V={ticaret:vTicaret,ev:vEv,kat:vKat,banka:vBanka,odul:vOdul,sehir:vSehir,pazar:vPazar,siparis:vSiparis,lig:vLig,sirket:vSirket,arge:vArge,borsa:vBorsa,dunya:vDunya};
+  const V={yonetici:vYon,ticaret:vTicaret,ev:vEv,kat:vKat,banka:vBanka,odul:vOdul,sehir:vSehir,pazar:vPazar,siparis:vSiparis,lig:vLig,sirket:vSirket,arge:vArge,borsa:vBorsa,dunya:vDunya};
   $('#main').innerHTML=V[tab]();if(tab==='sehir'){renderMap()}
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===tab||(tab==='kat'&&b.dataset.v==='ev')));
   update();
@@ -1814,6 +1849,10 @@ const A={
   qset:t=>{const el=$('#qin');if(el){el.value=t.dataset.v;qSync()}},
   qstep:t=>{const el=$('#qin');if(el){el.value=Math.max(1,(Math.floor(+el.value)||0)+ +t.dataset.v);qSync();const f=qInfo(sheet.d);if(f&&+el.value>f.mx){el.value=f.mx;qSync()}}},
   qgo:t=>{qSync();const q=sheet&&sheet.q,act=t.dataset.act;if(!q||!A[act])return;t.dataset.q=String(q);closeSheet();A[act](t)},
+  mgrgo:t=>{const{P}=mgrPlan();let got=0,pay=0,n=0;P.forEach(x=>{if(x.k==='on'){const b=S.plots[x.i].b;b.on=B[b.t].s.it.slice();n++}
+    else if(x.k==='sell'){const q=Math.min(x.q,S.inv[x.id]||0);if(q<1)return;const v=q*sellP(x.id);S.inv[x.id]-=q;earn(v,'mkt');S.mk[x.id].m=Math.max(0.5,S.mk[x.id].m-0.003*q);got+=v;n++}
+    else if(x.k==='buy'){const c=x.src==='sup'?(supOff(x.id)||{p:1e18}).p*x.q:buyP(x.id)*x.q;if(S.money<c||invTot()+x.q>capOf(S.cap))return;const r=obuyDo(-1,x.id,x.src,x.q);if(typeof r!=='string'){pay+=r;n++}}});
+    sfx('cash');toast(`${n} düzeltme yapıldı${got?' · +'+tl(got):''}${pay?' · −'+tl(pay):''}`,'g');render()},
   reject:t=>{S.ord[+t.dataset.i]={cd:30};render()},
   reroll:()=>{if(S.gems<3)return;S.gems-=3;S.ord=S.ord.map(genOrder);render()},
   claim:t=>{if(!taskDone())return;const r=TASKS[S.task][3];const[x,y]=ctr(t);flyTo(x,y,r.g?5:8,r.g?'gem':'coin');burst(x,y,['#ffc23c','#fff','#ff6a3d'],14,70);sfx('cash');if(r.m)S.money+=r.m;if(r.g)S.gems+=r.g;toast('Görev ödülü: '+rwTxt(r),'y');S.task++;addXp(20*S.task);update();render()},
