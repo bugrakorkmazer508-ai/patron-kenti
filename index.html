@@ -491,7 +491,7 @@ const TIPS=['İpucu: Dükkanlar ürünü pazardan çok daha pahalıya satar.','�
 /* ---------- Durum ---------- */
 let S;
 function fresh(){
-  const s={v:1,eco:10,name:'',money:30000,gems:20,xp:0,lv:1,inv:{bugday:10},cap:0,plots:[],mk:{},
+  const s={v:1,eco:10,onAll:1,name:'',money:30000,gems:20,xp:0,lv:1,inv:{bugday:10},cap:0,plots:[],mk:{},
     ord:[{cd:2},{cd:8},{cd:20}],sea:{left:SEASON,n:1,tier:0,you:0},riv:RIV.map((n,i)=>({n,k:SK[i],s:0})),
     ema:0,inc:0,ev:null,evT:90,mt:0,ht:0,loan:0,turbo:0,task:0,snd:true,cr:null,crT:35,daily:{d:'',n:0},t:0,last:Date.now(),rd:{},bor:borFresh(),ach:[],
     st:{earned:0,sold:0,ord:0,made:{},top3:0,best:7,seasons:0}};
@@ -500,7 +500,7 @@ function fresh(){
   IDS.forEach(id=>s.mk[id]={m:1,h:Array(30).fill(1)});
   return s;
 }
-function nb(t){const d=B[t];return{t,lv:1,r:0,pr:0,run:0,st:0,inv:d.cost,on:d.s?d.s.on.slice():null}}
+function nb(t){const d=B[t];return{t,lv:1,r:0,pr:0,run:0,st:0,inv:d.cost,on:d.s?d.s.it.slice():null}}
 
 /* ---------- Hesaplar ---------- */
 const capOf=l=>Math.round(150*1.5**l*(1+0.1*rdl('dep')));
@@ -794,9 +794,12 @@ function canStart(r){
   if(invTot()+o-i>capOf(S.cap))return 2;
   return 0;
 }
+function needRes(){const r={};S.plots.forEach(p=>{if(!p.b)return;const d=B[p.b.t];if(d.r){const x=d.r[p.b.r];if(x&&x.i)for(const id in x.i)r[id]=(r[id]||0)+x.i[id]*3}});return r}
+let _res=null,_resT=-1;
 function pickSale(b){
+  if(_resT!==S.t){_res=needRes();_resT=S.t}
   let best=null,bp=0;
-  b.on.forEach(id=>{if((S.inv[id]||0)>0){const p=retail(id,b);if(p>bp){bp=p;best=id}}});
+  b.on.forEach(id=>{if((S.inv[id]||0)>(_res[id]||0)){const p=retail(id,b);if(p>bp){bp=p;best=id}}});
   return best;
 }
 function step(dt){
@@ -1436,11 +1439,14 @@ function toast(t,c=''){const e=document.createElement('div');e.className='toast 
 function cup(c,s=64){return `<svg viewBox="0 0 64 64" width="${s}" height="${s}"><path d="M18 8h28v14a14 14 0 01-28 0z" fill="${c}" stroke="rgba(0,0,0,.25)" stroke-width="2"/><path d="M18 12H8a10 10 0 0010 12M46 12h10a10 10 0 01-10 12" fill="none" stroke="${c}" stroke-width="4"/><rect x="29" y="36" width="6" height="10" fill="${c}"/><rect x="20" y="46" width="24" height="8" rx="2" fill="${c}" stroke="rgba(0,0,0,.25)" stroke-width="2"/><path d="M27 16l5-3 5 3" stroke="#fff" stroke-width="2.5" fill="none" opacity=".7"/></svg>`}
 function setH(el,h){if(el&&el._h!==h){el._h=h;el.innerHTML=h}}
 
+function srcHint(miss){let o='';miss.forEach(id=>{const own=S.plots.find(p=>p.b&&B[p.b.t].r&&B[p.b.t].r.some(r=>r.o[id]));
+  if(own){const d=B[own.b.t],cur=d.r[own.b.r];if(cur.o[id])o+=' '+d.n+' '+IT[id].n+' üretiyor ama bu tesis daha hızlı tüketiyor. '+d.n+'yı yükselt ya da bir tane daha kur.';else o+=' '+d.n+' şu an '+Object.keys(cur.o).map(x=>IT[x].n).join(', ')+' üretiyor. '+IT[id].n+' üretmesi için ürününü değiştir.'}
+  else{const t=Object.keys(B).find(t=>B[t].r&&B[t].r.some(r=>r.o[id]));if(t)o+=' '+IT[id].n+' için '+B[t].n+' kurabilirsin.'}});return o}
 function wnShort(i){const b=S.plots[i].b,d=B[b.t];if(d.s)return 'Raf boş: ürün yok';if(b.st===2)return 'Depo dolu';const r=d.r[b.r];if(r.i){const m=Object.keys(r.i).filter(id=>(S.inv[id]||0)<r.i[id]).map(id=>IT[id].n);if(m.length)return m.slice(0,2).join(', ')+' lazım'}return 'Durdu'}
 function plotInfo(i){
   const p=S.plots[i],b=p.b;if(!b)return null;const d=B[b.t];
   if(d.s){
-    const any=b.on.some(id=>(S.inv[id]||0)>0);
+    const any=!!pickSale(b);
     return{pct:any?b.pr/d.s.iv*100:0,txt:any?'Satışta · '+b.on.filter(id=>(S.inv[id]||0)>0).map(id=>IT[id].n).slice(0,2).join(', '):'Raf boş, ürün yok',w:!any};
   }
   const r=d.r[b.r];
@@ -1626,11 +1632,11 @@ function renderSheet(){
   if(!d.s){const out=Object.keys(d.r[b.r].o)[0];const uses=[];for(const t in B){const x=B[t];if(x.r)x.r.forEach(r=>{if(r.i&&r.i[out])uses.push(x.n)});if(x.s&&x.s.it.includes(out))uses.push(x.n)}
     h+=`<div class="flow"><b>${IT[out].n} nereye gider?</b><div class="chips">${[...new Set(uses)].map(n=>`<span class="chip">${n}${has(Object.keys(B).find(t=>B[t].n===n))?' ✓':''}</span>`).join('')||'<span class="hint">Doğrudan pazara ve siparişlere satılır</span>'}</div><p class="hint" style="margin:6px 0 0">Pazarda şu an ${tlp(sellP(out))} · Elinde ${fmt(S.inv[out]||0)}</p></div>`}
   if(d.s){
-    if(!b.on.some(id=>(S.inv[id]||0)>0))h+=`<div class="whybox"><b>⚠ Rafta satacak ürün yok</b><p>Bu dükkân ${d.s.it.slice(0,4).map(id=>IT[id].n).join(', ')} satar ama deponda hiç yok. Üret ya da toptancıdan ucuza al.</p><div class="row2"><button class="btn sm ok" data-a="go" data-v="ticaret">Toptancıdan al</button><button class="btn sm blue" data-a="go" data-v="pazar">Pazardan al</button></div></div>`;
-    h+=`<p class="hint" style="margin:0 0 8px">${dur(d.s.iv/spd(b))}’de bir ürün satar. Fiyatlar pazarın ${nf1.format(d.s.mk*(1+0.05*(b.lv-1)))} katı. Açık ürünlerden en pahalısı önce satılır. Fabrikada kullanacağın ürünleri kapatabilirsin.</p><div class="bar" style="margin-bottom:10px"><i id="sbar"></i></div>`;
+    if(!pickSale(b)){const rs=b.on.filter(id=>(S.inv[id]||0)>0);h+=`<div class="whybox"><b>⚠ Rafta satacak ürün yok</b><p>Bu dükkân ${d.s.it.slice(0,5).map(id=>IT[id].n).join(', ')} satar. ${rs.length?'Deponda '+rs.map(id=>IT[id].n).join(', ')+' var ama fabrikaların bunları girdi olarak kullandığı için ayrıldı.':'Deponda bunlardan hiç yok.'} Daha çok üret ya da toptancıdan ucuza al.</p>`;h+=`<div class="row2"><button class="btn sm ok" data-a="go" data-v="ticaret">Toptancıdan al</button><button class="btn sm blue" data-a="go" data-v="pazar">Pazardan al</button></div></div>`}
+    h+=`<p class="hint" style="margin:0 0 8px">${dur(d.s.iv/spd(b))}’de bir ürün satar. Fiyatlar pazarın ${nf1.format(d.s.mk*(1+0.05*(b.lv-1)))} katı. Depodaki ürünlerden en pahalısı önce satılır. Fabrikalarının ihtiyacı olan girdiler (ör. fırın için un) otomatik olarak ayrılır, onlar satılmaz.</p><div class="bar" style="margin-bottom:10px"><i id="sbar"></i></div>`;
     d.s.it.forEach(id=>{const on=b.on.includes(id);h+=`<div class="srow">${ic(id)}<div class="tx"><b>${IT[id].n}</b><small>Stok <span id="ss-${id}"></span> · Raf fiyatı <span id="sr-${id}"></span></small></div><button class="tg ${on?'on':''}" data-a="shopt" data-i="${i}" data-id="${id}">${on?'Satışta':'Kapalı'}</button></div>`});
   }else{
-    {const f=plotInfo(i);if(f.w){const r=d.r[b.r],miss=r.i?Object.keys(r.i).filter(id=>(S.inv[id]||0)<r.i[id]):[];h+=`<div class="whybox"><b>⚠ Bu tesis şu an durdu</b><p>${b.st===2?'Depon dolu, ürettiğini koyacak yer yok. Depoyu büyüt ya da ürün sat.':'Üretmek için gereken girdi yok: '+miss.map(id=>IT[id].n+' ('+fmt(S.inv[id]||0)+'/'+r.i[id]+')').join(', ')+'.'}</p><div class="row2">${b.st===2?'<button class="btn sm blue" data-a="cap">Depoyu büyüt</button><button class="btn sm sec" data-a="go" data-v="pazar">Pazarda sat</button>':'<button class="btn sm ok" data-a="go" data-v="ticaret">Toptancıdan al</button><button class="btn sm blue" data-a="go" data-v="pazar">Pazardan al</button>'}</div></div>`}}
+    {const f=plotInfo(i);if(f.w){const r=d.r[b.r],miss=r.i?Object.keys(r.i).filter(id=>(S.inv[id]||0)<r.i[id]):[];h+=`<div class="whybox"><b>⚠ Bu tesis şu an durdu</b><p>${b.st===2?'Depon dolu, ürettiğini koyacak yer yok. Depoyu büyüt ya da ürün sat.':'Üretmek için gereken girdi yok: '+miss.map(id=>IT[id].n+' ('+fmt(S.inv[id]||0)+'/'+r.i[id]+')').join(', ')+'.'+srcHint(miss)}</p><div class="row2">${b.st===2?'<button class="btn sm blue" data-a="cap">Depoyu büyüt</button><button class="btn sm sec" data-a="go" data-v="pazar">Pazarda sat</button>':'<button class="btn sm ok" data-a="go" data-v="ticaret">Toptancıdan al</button><button class="btn sm blue" data-a="go" data-v="pazar">Pazardan al</button>'}</div></div>`}}
     h+=`<div class="bar" style="margin-bottom:6px"><i id="sbar"></i></div><p class="hint" id="sst" style="margin:0 0 10px"></p><div class="grp" style="margin-top:0">Üretim seç</div>`;
     d.r.forEach((r,k)=>{const lk=(r.lv||1)>S.lv;
       h+=`<button class="rc ${k===b.r?'sel':''} ${lk?'lk':''}" data-a="${lk?'':'recipe'}" data-i="${i}" data-r="${k}" ${lk?'disabled':''}><div class="chips">${r.i?chips(r.i)+'<span class="arrow">→</span>':''}${chips(r.o)}</div><div class="meta"><span>${nf1.format(r.t/spd(b))} sn</span><span id="rp${k}">${lk?'Seviye '+r.lv+'’de açılır':''}</span></div></button>`});
@@ -1743,6 +1749,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sheet&&sheet.k!=='m
 /* ---------- Kayıt ---------- */
 function fix(o){
   if(o&&o.plots)ecoMigrate(o);
+  if(o&&o.plots&&!o.onAll){o.plots.forEach(p=>{if(p.b&&B[p.b.t]&&B[p.b.t].s)p.b.on=B[p.b.t].s.it.slice()});o.onAll=1}
   const f=fresh();
   for(const k in f)if(o[k]===undefined)o[k]=f[k];
   IDS.forEach(id=>{if(!o.mk[id])o.mk[id]=f.mk[id]});
