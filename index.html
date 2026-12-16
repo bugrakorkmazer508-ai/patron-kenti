@@ -403,7 +403,7 @@ input[type=number],input[type=text],input[type=email],input[type=password],texta
 .whybox{background:rgba(216,67,47,.14);border:2px solid #d8432f;border-radius:14px;padding:10px 12px;margin:0 0 12px}.whybox b{color:#ff8a7a}.whybox p{margin:4px 0 8px;font-size:14px}
 .brow .drv{display:block;color:#9fb0d0;font-size:11.5px;margin-top:2px}.brow .drv .up{color:#41e08a}.brow .drv .dn{color:#ff8a8a}
 #money{font-size:clamp(15px,4.4vw,22px)!important}#rate{margin-left:5px;font-size:11px!important}
-</style>
+.nrow{display:flex;align-items:center;gap:8px;justify-content:space-between;width:100%}.nrow .btn{flex:none}.nok{font:800 12px Nunito,sans-serif;color:#41e08a}.need .btn.wide{width:100%;margin-top:2px}.obopt{position:relative;display:flex;align-items:center;gap:10px;padding:10px;border-radius:14px;background:rgba(255,255,255,.06);margin:8px 0}.obopt>div{flex:1}.obopt small{display:block;opacity:.85;font-size:12.5px;margin-top:2px}.obopt svg{width:34px;height:34px;flex:none}.obopt.best{outline:2px solid #41e08a;background:rgba(65,224,138,.1)}.obb{position:absolute;top:-9px;right:10px;background:#1f9e62;color:#fff;font:800 11px Nunito,sans-serif;padding:2px 8px;border-radius:999px}.obsum{display:flex;justify-content:space-between;padding:6px 2px;font-size:15px}.og{color:#41e08a}.or{color:#ff7a6b}.btn.wide{width:100%}</style>
 </head>
 <body>
 <header>
@@ -1530,6 +1530,37 @@ function vPazar(){
   ${list.map(id=>`<div class="mrow">${ic(id)}<div class="mn"><b>${IT[id].n}</b>${un.has(id)?'':'<small>Henüz üretilemiyor</small><br>'}<small>Elinde <span id="q-${id}"></span> · Satış <span id="sp-${id}"></span></small></div><svg viewBox="0 0 100 30" preserveAspectRatio="none" id="sk-${id}"></svg><div class="mp"><b id="p-${id}"></b><small id="c-${id}"></small></div><div class="mb"><button class="btn sm sec" data-a="sell" data-id="${id}" data-q="10" id="s1-${id}">Sat 10</button><button class="btn sm" data-a="sell" data-id="${id}" data-q="all" id="s2-${id}">Tümü</button><button class="btn sm ok" data-a="buy" data-id="${id}" data-q="10" id="b1-${id}">Al 10</button></div></div>`).join('')}
   ${list.length?'':'<div class="empty-ord">Burada gösterilecek ürün yok.</div>'}`;
 }
+/* ---------- v9: siparişte eksiği satın al ---------- */
+function supOff(id){const T=S.trd;if(!T||!T.sup)return null;let best=null;T.sup.forEach((s,k)=>s.it.forEach((o,j)=>{if(o.id===id&&o.q>0){const p=trdBuyP(o);if(!best||p<best.p)best={k,j,p,q:o.q,n:TSUP[s.c][0]}}}));return best}
+function ordMiss(o){const m={};for(const id in o.it){const h=S.inv[id]||0;if(h<o.it[id])m[id]=o.it[id]-h}return m}
+function bestSrc(id,q){const s=supOff(id),mp=buyP(id);return s&&s.q>=q&&s.p<mp?{src:'sup',p:s.p,c:s.p*q,n:s.n}:{src:'mkt',p:mp,c:mp*q,n:'Piyasa'}}
+function obuyDo(i,id,src,q){
+  if(src==='sup'){const s=supOff(id);if(!s||s.q<q)return 'Toptancıda yeterli stok kalmadı';const T=S.trd,o=T.sup[s.k].it[s.j],h=S.inv[id]||0,c0=T.cost[id]||price(id)*0.8;
+    T.cost[id]=(c0*h+s.p*q)/(h+q);S.money-=s.p*q;S.inv[id]=h+q;o.q-=q;T.vol+=s.p*q;borAct(2,s.p*q);return s.p*q}
+  const c=q*buyP(id);S.money-=c;S.sea.you-=c;S.inv[id]=(S.inv[id]||0)+q;S.mk[id].m=Math.min(1.8,S.mk[id].m+0.003*q);borAct(2,c);return c}
+function obuyHTML(i,id){
+  const o=S.ord[i],hd=t=>`<div class="pnh"><h3>${t}</h3><button class="x" data-a="close" aria-label="Kapat">×</button></div>`;
+  if(!o||o.cd!=null)return hd('Sipariş bitti')+'<p>Bu sipariş artık yok.</p>';
+  const miss=ordMiss(o),ids=Object.keys(miss),fr=capOf(S.cap)-invTot();
+  if(!ids.length)return hd('Her şey hazır')+`<p>Bu siparişin bütün ürünleri deponda. Lojistik ekranında <b>Teslim et</b>'e bas.</p><button class="btn ok wide" data-a="close">Tamam</button>`;
+  const foot=`<p class="hint" style="margin-top:10px">Kâr = sipariş ödülü (${tl(o.r)}) − ürünlere ödediğin para. Depoda boş yer: ${fmt(Math.max(0,fr))} birim · Paran: ${tl(S.money)}</p>`;
+  if(id==='*'){
+    const rows=ids.map(x=>({x,q:miss[x],...bestSrc(x,miss[x])})),tot=rows.reduce((a,r)=>a+r.c,0),qs=rows.reduce((a,r)=>a+r.q,0),pr=o.r-tot,ok=S.money>=tot&&qs<=fr;
+    return hd('Tüm eksikleri al')+`<p class="hint">${esc(o.c)} siparişi için her eksik ürünü en ucuz yerden alır ve siparişi hemen teslim eder.</p>`+rows.map(r=>`<div class="obopt">${ic(r.x)}<div><b>${fmt(r.q)} ${IT[r.x].n}</b><small>${r.n} · birimi ${tlp(r.p)}</small></div><b>${tl(r.c)}</b></div>`).join('')+
+      `<div class="obsum"><span>Toplam maliyet</span><b>${tl(tot)}</b></div><div class="obsum"><span>Teslim edince kârın</span><b class="${pr>=0?'og':'or'}">${pr>=0?'+':''}${tl(pr)}</b></div>
+      <button class="btn ok wide" data-a="obuyall" data-i="${i}" ${ok?'':'disabled'}>Hepsini al ve teslim et · ${tl(tot)}</button>${ok?'':`<p class="hint or">${S.money<tot?'Paran yetmiyor.':'Depoda yer yok, önce depoyu büyüt.'}</p>`}`+foot;
+  }
+  const q=miss[id];if(!q)return obuyHTML(i,'*');
+  const oth=ids.filter(x=>x!==id).reduce((a,x)=>a+bestSrc(x,miss[x]).c,0),s=supOff(id),opts=[];
+  if(s&&s.q>=q)opts.push({src:'sup',n:s.n,sub:'Toptancı',p:s.p});
+  opts.push({src:'mkt',n:'Piyasa',sub:'Hemen, stok sınırı yok',p:buyP(id)});
+  opts.forEach(x=>{x.c=x.p*q;x.pr=o.r-x.c-oth});const best=opts.reduce((a,b)=>b.pr>a.pr?b:a);
+  return hd(`${fmt(q)} ${IT[id].n} al`)+`<p class="hint">${esc(o.c)} siparişi için eksik olan ${fmt(q)} ${IT[id].n}. Nereden alacağını seç. Son eksik buysa sipariş hemen teslim edilir.</p>`+
+    opts.map(x=>{const ok=S.money>=x.c&&q<=fr;return `<div class="obopt big ${x===best?'best':''}">${x===best&&opts.length>1?'<span class="obb">En kârlı</span>':''}${ic(id)}<div><b>${esc(x.n)}</b><small>${x.sub} · birimi ${tlp(x.p)}</small><small>Maliyet <b>${tl(x.c)}</b> · Teslim edince kâr <b class="${x.pr>=0?'og':'or'}">${x.pr>=0?'+':''}${tl(x.pr)}</b></small></div><button class="btn sm ${x===best?'ok':'sec'}" data-a="obuyx" data-i="${i}" data-id="${id}" data-src="${x.src}" ${ok?'':'disabled'}>Al</button></div>`}).join('')+
+    (s&&s.q<q?`<p class="hint">${esc(s.n)} toptancısında sadece ${fmt(s.q)} tane var, o yüzden piyasa seçeneği gösteriliyor.</p>`:'')+(!s?'<p class="hint">Şu an hiçbir toptancı bu ürünü satmıyor.</p>':'')+
+    (oth?`<p class="hint">Bu siparişte başka eksikler de var. Kâr hesabına onların en ucuz maliyeti (${tl(oth)}) de dahil.</p>`:'')+
+    (S.money<Math.min(...opts.map(x=>x.c))?'<p class="hint or">Paran yetmiyor.</p>':q>fr?'<p class="hint or">Depoda yer yok, önce depoyu büyüt.</p>':'')+foot;
+}
 function vSiparis(){
   return `<h2>Teslimat siparişleri</h2><p class="sub">Firmalar ürün ister, sen kamyonla teslim edersin. Ödül pazar fiyatının yaklaşık iki katı.</p>
   <div class="row" style="margin:-4px 0 12px"><button class="btn sm gold" data-a="reroll" data-gcost="3">Tüm siparişleri yenile · 3 elmas</button></div>
@@ -1623,7 +1654,7 @@ function update(){
       if(o.cd!=null){if(!$('#o'+i).classList.contains('empty-ord'))return render();t.textContent=dur(o.cd);return}
       if($('#o'+i).classList.contains('empty-ord'))return render();
       t.textContent='Kalan '+dur(o.left);
-      setH($('#on'+i),Object.entries(o.it).map(([id,q])=>{const h=S.inv[id]||0;return `<span class="chip ${h>=q?'ok':'no'}">${ic(id)}${fmt(Math.min(h,q))}/${q} ${IT[id].n}</span>`}).join(''));
+      {const ms=Object.keys(ordMiss(o)).length;setH($('#on'+i),Object.entries(o.it).map(([id,q])=>{const h=S.inv[id]||0;return `<div class="nrow"><span class="chip ${h>=q?'ok':'no'}">${ic(id)}${fmt(Math.min(h,q))}/${q} ${IT[id].n}</span>${h>=q?'<span class="nok">Hazır ✓</span>':`<button class="btn sm gold" data-a="obuy" data-i="${i}" data-id="${id}">Eksik ${fmt(q-h)} · Satın al</button>`}</div>`}).join('')+(ms>1?`<button class="btn sm sec wide" data-a="obuy" data-i="${i}" data-id="*">Tüm eksikleri tek seferde al</button>`:''))}
       $('#od'+i).disabled=!Object.entries(o.it).every(([id,q])=>(S.inv[id]||0)>=q);});
   }else if(tab==='lig'){
     $('#slt').textContent=dur(S.sea.left);
@@ -1651,6 +1682,7 @@ function renderSheet(){
   if(sheet.k==='modal'){pn.innerHTML=sheet.h;return}
   if(sheet.k==='menu'){pn.innerHTML=menuHTML();return}
   if(sheet.k==='hesap'){pn.innerHTML=hesapHTML();return}
+  if(sheet.k==='obuy'){pn.innerHTML=obuyHTML(sheet.i,sheet.id);return}
   const i=sheet.i,p=S.plots[i];
   if(p.lock){
     const c=plotCost();
@@ -1740,6 +1772,14 @@ const A={
   buy:t=>{const id=t.dataset.id,q=+t.dataset.q,c=q*buyP(id);if(S.money<c)return;if(invTot()+q>capOf(S.cap)){toast('Depoda yer yok','b');sfx('bad');wiggle(t);return}S.money-=c;S.sea.you-=c;S.inv[id]=(S.inv[id]||0)+q;sfx('tap');S.mk[id].m=Math.min(1.8,S.mk[id].m+0.003*q);toast(`${q} ${IT[id].n} alındı: −${tl(c)}`);update()},
   deliver:t=>{const i=+t.dataset.i,o=S.ord[i];if(!o||o.cd!=null)return;if(!Object.entries(o.it).every(([id,q])=>(S.inv[id]||0)>=q))return;
     const[x,y]=ctr(t);for(const id in o.it)S.inv[id]-=o.it[id];flyTo(x,y,10);burst(x,y,['#ffc23c','#1f9e62','#fff'],16,70);sfx('cash');shake(.3);buzz(30);earn(o.r,'ord');addXp(o.x);S.st.ord++;S.ord[i]={cd:15};toast(`${o.c} teslimatı tamam: +${tl(o.r)}`,'g');render()},
+  obuy:t=>openSheet({k:'obuy',i:+t.dataset.i,id:t.dataset.id}),
+  obuyx:t=>{const i=+t.dataset.i,id=t.dataset.id,o=S.ord[i];if(!o||o.cd!=null)return;const q=ordMiss(o)[id];if(!q)return;const fr=capOf(S.cap)-invTot();
+    if(q>fr){toast('Depoda yer yok, önce depoyu büyüt','b');sfx('bad');return}const p=t.dataset.src==='sup'?(supOff(id)||{}).p:buyP(id);if(!p||S.money<p*q){toast('Paran yetmiyor','b');sfx('bad');return}
+    const r=obuyDo(i,id,t.dataset.src,q);if(typeof r==='string'){toast(r,'b');renderSheet();return}sfx('cash');toast(`${fmt(q)} ${IT[id].n} alındı: −${tl(r)}`,'g');
+    if(Object.keys(ordMiss(o)).length){renderSheet();render()}else{closeSheet();render();const d=$('#od'+i);if(d)A.deliver(d)}},
+  obuyall:t=>{const i=+t.dataset.i,o=S.ord[i];if(!o||o.cd!=null)return;const m=ordMiss(o),rows=Object.keys(m).map(x=>({x,q:m[x],...bestSrc(x,m[x])}));const tot=rows.reduce((a,r)=>a+r.c,0),qs=rows.reduce((a,r)=>a+r.q,0);
+    if(qs>capOf(S.cap)-invTot()){toast('Depoda yer yok','b');sfx('bad');return}if(S.money<tot){toast('Paran yetmiyor','b');sfx('bad');return}
+    let sp=0;rows.forEach(r=>{const v=obuyDo(i,r.x,r.src,r.q);if(typeof v!=='string')sp+=v});sfx('cash');closeSheet();render();const d=$('#od'+i);if(d&&!Object.keys(ordMiss(o)).length)A.deliver(d);else toast('Eksikler alındı: −'+tl(sp),'g')},
   reject:t=>{S.ord[+t.dataset.i]={cd:30};render()},
   reroll:()=>{if(S.gems<3)return;S.gems-=3;S.ord=S.ord.map(genOrder);render()},
   claim:t=>{if(!taskDone())return;const r=TASKS[S.task][3];const[x,y]=ctr(t);flyTo(x,y,r.g?5:8,r.g?'gem':'coin');burst(x,y,['#ffc23c','#fff','#ff6a3d'],14,70);sfx('cash');if(r.m)S.money+=r.m;if(r.g)S.gems+=r.g;toast('Görev ödülü: '+rwTxt(r),'y');S.task++;addXp(20*S.task);update();render()},
