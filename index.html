@@ -401,6 +401,8 @@ input[type=number],input[type=text],input[type=email],input[type=password],texta
 .maplg{position:absolute;left:10px;bottom:10px;background:rgba(16,24,48,.78);color:#fff;font:700 11.5px Nunito,sans-serif;border-radius:10px;padding:5px 8px;display:flex;gap:6px;align-items:center;pointer-events:none}
 .maplg b{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;background:#d8432f;flex:none}
 .whybox{background:rgba(216,67,47,.14);border:2px solid #d8432f;border-radius:14px;padding:10px 12px;margin:0 0 12px}.whybox b{color:#ff8a7a}.whybox p{margin:4px 0 8px;font-size:14px}
+.brow .drv{display:block;color:#9fb0d0;font-size:11.5px;margin-top:2px}.brow .drv .up{color:#41e08a}.brow .drv .dn{color:#ff8a8a}
+#money{font-size:clamp(15px,4.4vw,22px)!important}#rate{margin-left:5px;font-size:11px!important}
 </style>
 </head>
 <body>
@@ -781,7 +783,7 @@ requestAnimationFrame(tick);
 
 /* ---------- Simülasyon ---------- */
 function earn(a,src){
-  S.money+=a;S.inc+=a;S.st.earned+=a;if(!sim)S.sea.you+=a;addXp(a/(10*ECO));dsRoll();if(S.ds[src]!=null)S.ds[src]+=a;
+  S.money+=a;S.inc+=a;S.st.earned+=a;borAct(1,a*0.3);if(!sim)S.sea.you+=a;addXp(a/(10*ECO));dsRoll();if(S.ds[src]!=null)S.ds[src]+=a;
 }
 function addXp(x){
   S.xp+=x;
@@ -825,7 +827,7 @@ function step(dt){
         b.run=1;b.pr=0;
       }
       const nd=r.t-b.pr;
-      if(rem>=nd){rem-=nd;for(const id in r.o){S.inv[id]=(S.inv[id]||0)+r.o[id];S.st.made[id]=(S.st.made[id]||0)+r.o[id]}b.run=0;b.pr=0;b.mk=(b.mk||0)+1;addXp(0.5);if(!sim){const o0=Object.keys(r.o)[0];FXQ.push(['p',pi,o0,r.o[o0]])}}
+      if(rem>=nd){rem-=nd;for(const id in r.o){S.inv[id]=(S.inv[id]||0)+r.o[id];S.st.made[id]=(S.st.made[id]||0)+r.o[id];borAct(secOf(b.t),r.o[id]*IT[id].p)}b.run=0;b.pr=0;b.mk=(b.mk||0)+1;addXp(0.5);if(!sim){const o0=Object.keys(r.o)[0];FXQ.push(['p',pi,o0,r.o[o0]])}}
       else{b.pr+=rem;break}
     }
   });
@@ -1205,15 +1207,20 @@ const rdCost=(base,l)=>Math.round(base*2.15**l);
 function rdTot(){return RD.reduce((a,r)=>a+rdl(r[0]),0)}
 
 /* ---------- Borsa ---------- */
-const BOR=[['Anadolu Gıda','AGIDA','Gıda',60],['Boğaziçi Holding','BOGAZ','Holding',140],['Kapadokya Ticaret','KAPAD','Perakende',35],['Ege Lojistik','EGLOJ','Lojistik',48],['Karadeniz Sanayi','KRSAN','Sanayi',90],['Toros Grup','TOROS','Enerji',22]];
+const BOR=[['Anadolu Tarım','ATARM','Tarım ve gıda',60],['Boğaziçi Holding','BOGAZ','Holding',140],['Kapadokya Ticaret','KAPAD','Perakende',35],['Ege Lojistik','EGLOJ','Lojistik',48],['Karadeniz Sanayi','KRSAN','Sanayi',90],['Toros Grup','TOROS','Enerji',22]];
 function borWalk(v){const h=[];for(let k=0;k<30;k++){v*=Math.exp((Math.random()-.5)*.08);h.push(v)}return h}
 function borFresh(){const h=BOR.map(b=>borWalk(b[3]));return{p:h.map(x=>x[29]),h,sh:BOR.map(()=>0),c:BOR.map(()=>0),t:0,dt:0,div:0}}
+const BDRV=['Tarım ve hayvancılık üretimin','Toplam kazancın','Toptancı ve piyasa al-satın','Teslim ettiğin siparişler','Fabrika üretimin','Maden, orman ve petrol üretimin'];
+function borAct(i,v){if(!S.bor)return;if(!S.bor.acc)S.bor.acc=BOR.map(()=>0);S.bor.acc[i]+=v||0}
+function secOf(t){if(['maden','kuyu','orman'].includes(t))return 5;return B[t].g===1?4:0}
 function borVal(){if(!S||!S.bor)return 0;return S.bor.sh.reduce((a,n,i)=>a+n*S.bor.p[i],0)}
 function borTick(dt){
   if(!S.bor)S.bor=borFresh();const b=S.bor;b.t+=dt;b.dt+=dt;
+  if(!b.a||b.a.length!==BOR.length){b.a=BOR.map(()=>0);b.acc=BOR.map(()=>0)}
   while(b.t>=5){b.t-=5;
-    BOR.forEach((x,i)=>{const base=x[3]*(1+0.04*S.lv);const g=(Math.random()+Math.random()+Math.random()-1.5)*0.045;
-      b.p[i]=Math.max(3,b.p[i]*Math.exp(g+(Math.log(base)-Math.log(b.p[i]))*0.02));
+    b.acc.forEach((v,i)=>{b.a[i]+=(v/5-b.a[i])*0.08;b.acc[i]=0});const tot=b.a.reduce((x,y)=>x+y,0);
+    BOR.forEach((x,i)=>{const sh=tot>0?b.a[i]/tot:1/BOR.length;const base=x[3]*(1+0.04*S.lv)*(0.7+2*sh);const g=(Math.random()+Math.random()+Math.random()-1.5)*0.015;
+      b.p[i]=Math.max(3,b.p[i]*Math.exp(g+(Math.log(base)-Math.log(b.p[i]))*0.05));
       if(S.ev&&S.ev.it&&((i===0&&S.ev.it.some(id=>['bugday','ekmek','peynir','sut'].includes(id)))||(i===4&&S.ev.it.includes('celik'))||(i===5&&S.ev.it.includes('petrol'))))b.p[i]*=S.ev.m>1?1.006:0.994;});
     b.k=(b.k||0)+1;if(b.k>=3){b.k=0;b.h.forEach((h,i)=>{h.push(b.p[i]);if(h.length>30)h.shift()})}
   }
@@ -1273,9 +1280,9 @@ function vArge(){
   <section class="card"><div class="ch"><h2>Araştırmalar</h2><span class="tag2" id="rdtot"></span></div><div id="rdl">${RD.map(([k,n,d,base,e])=>`<div class="rdr"><span class="rde">${e}</span><div class="rdm"><b>${n}</b><small>${d}</small><div class="pips" id="rp-${k}"></div></div><button class="btn sm blue" data-a="rdup" data-v="${k}" id="rb-${k}"></button></div>`).join('')}</div></section>`;
 }
 function vBorsa(){
-  return `<section class="card hero2" style="--h1:#127a5a;--h2:#0a3f30">${ICN.stock()}<div><h2>Patron Borsası</h2><p class="hint">Rakip şirketlerin hisselerini al, fiyatlar yükselince sat. Elindeki hisseler her dakika değerinin %0,4’ü kadar temettü öder.</p></div></section>
+  return `<section class="card hero2" style="--h1:#127a5a;--h2:#0a3f30">${ICN.stock()}<div><h2>Patron Borsası</h2><p class="hint">Her şirketin hissesi senin bir işine bağlı: o işi ne kadar çok yaparsan hisse o kadar yükselir, bıraktığında düşer. Ucuzken al, işini büyüt, pahalanınca sat. Hisseler her dakika değerinin %0,4’ü kadar temettü de öder.</p></div></section>
   <section class="card"><div class="row3"><div class="mini"><small>Portföy değeri</small><b id="bpv"></b></div><div class="mini"><small>Kâr / zarar</small><b id="bpk"></b></div><div class="mini"><small>Toplam temettü</small><b id="bpd"></b></div></div></section>
-  ${BOR.map(([n,code,sec],i)=>`<div class="mrow brow"><span class="tick">${code}</span><div class="mn"><b>${n}</b><small>${sec} · Elinde <span id="bs-${i}"></span> lot</small></div><svg viewBox="0 0 100 30" preserveAspectRatio="none" id="bk-${i}"></svg><div class="mp"><b id="bp-${i}"></b><small id="bc-${i}"></small></div><div class="mb"><button class="btn sm sec" data-a="bsell" data-i="${i}" data-q="10" id="bx1-${i}">Sat 10</button><button class="btn sm" data-a="bsell" data-i="${i}" data-q="all" id="bx2-${i}">Tümü</button><button class="btn sm ok" data-a="bbuy" data-i="${i}" data-q="10" id="bb-${i}">Al 10</button></div></div>`).join('')}
+  ${BOR.map(([n,code,sec],i)=>`<div class="mrow brow"><span class="tick">${code}</span><div class="mn"><b>${n}</b><small>${sec} · Elinde <span id="bs-${i}"></span> lot</small><small class="drv">📈 ${BDRV[i]} <span id="bd-${i}"></span></small></div><svg viewBox="0 0 100 30" preserveAspectRatio="none" id="bk-${i}"></svg><div class="mp"><b id="bp-${i}"></b><small id="bc-${i}"></small></div><div class="mb"><button class="btn sm sec" data-a="bsell" data-i="${i}" data-q="10" id="bx1-${i}">Sat 10</button><button class="btn sm" data-a="bsell" data-i="${i}" data-q="all" id="bx2-${i}">Tümü</button><button class="btn sm ok" data-a="bbuy" data-i="${i}" data-q="10" id="bb-${i}">Al 10</button></div></div>`).join('')}
   <p class="hint" style="text-align:center">Alım ve satımda %1 komisyon kesilir.</p>`;
 }
 function achHTML(){
@@ -1293,7 +1300,7 @@ function updExtra(){
     $('#bpv').textContent=tl(v);const pk=$('#bpk');pk.textContent=(k>=0?'+':'')+tl(k);pk.className=k>=0?'up':'dn';$('#bpd').textContent=tl(b.div);
     BOR.forEach((x,i)=>{const p=b.p[i],h=b.h[i],ch=(p/h[Math.max(0,h.length-5)]-1)*100;
       $('#bp-'+i).textContent=tlp(p);const c=$('#bc-'+i);c.textContent=(ch>=0?'▲ ':'▼ ')+nf1.format(Math.abs(ch))+'%';c.className=ch>=0?'up':'dn';
-      $('#bs-'+i).textContent=fmt(b.sh[i]);setH($('#bk-'+i),spark([...h,p]));
+      $('#bs-'+i).textContent=fmt(b.sh[i]);{const a=b.a||[],tot=a.reduce((x,y)=>x+y,0),sh=tot>0?a[i]/tot:0,e=$('#bd-'+i);if(e){e.textContent=sh>.35?'· Etki güçlü ▲▲':sh>.15?'· Etki orta ▲':'· Etki zayıf';e.className=sh>.35?'up':sh>.15?'':'dn'}}setH($('#bk-'+i),spark([...h,p]));
       $('#bx1-'+i).disabled=b.sh[i]<10;$('#bx2-'+i).disabled=b.sh[i]<1;$('#bb-'+i).disabled=S.money<p*10*1.01});
   }else if(tab==='odul'){
     const a=$('#achl');if(a)setH(a,achHTML());const c=$('#achc');if(c)c.textContent=(S.ach||[]).length+' / '+ACH.length;
@@ -1736,13 +1743,14 @@ Object.assign(A,{
     if(q<1||S.money<p*q){toast(fr<1?'Depon dolu, önce depoyu büyüt':'Yeterli paran yok','b');sfx('bad');wiggle(t);return}
     if(q>fr){toast('Depoda sadece '+fmt(fr)+' birim yer var','b');sfx('bad');wiggle(t);return}
     const h=S.inv[o.id]||0,c0=T.cost[o.id]||price(o.id)*0.8;T.cost[o.id]=(c0*h+p*q)/(h+q);
-    S.money-=p*q;S.inv[o.id]=h+q;o.q-=q;T.vol+=p*q;sfx('cash');burst(...ctr(t),['#fb923c','#fff'],10,50);toast(fmt(q)+' '+IT[o.id].n+' alındı: '+tl(p*q),'g');render()},
+    S.money-=p*q;S.inv[o.id]=h+q;o.q-=q;T.vol+=p*q;borAct(2,p*q);sfx('cash');burst(...ctr(t),['#fb923c','#fff'],10,50);toast(fmt(q)+' '+IT[o.id].n+' alındı: '+tl(p*q),'g');render()},
   tsell:t=>{const T=S.trd,o=T.dem[+t.dataset.k].it[+t.dataset.j],p=trdSellP(o),h=S.inv[o.id]||0;
     let q=t.dataset.q==='max'?Math.min(o.q,h):Math.min(10,o.q,h);if(q<1)return;
-    const c=T.cost[o.id]||price(o.id)*0.8;S.inv[o.id]=h-q;o.q-=q;T.prof+=(p-c)*q;T.vol+=p*q;if(!(S.inv[o.id]>0))delete T.cost[o.id];
+    const c=T.cost[o.id]||price(o.id)*0.8;S.inv[o.id]=h-q;o.q-=q;T.prof+=(p-c)*q;T.vol+=p*q;borAct(2,p*q);if(!(S.inv[o.id]>0))delete T.cost[o.id];
     earn(p*q,'mkt');const[x,y]=ctr(t);floatTxt(x,y,'+'+tl(p*q),'gold');flyTo(x,y,6);sfx('cash');toast(fmt(q)+' '+IT[o.id].n+' satıldı: '+tl(p*q),'g');render()},
   trefresh:()=>{if(S.gems<5)return;S.gems-=5;const keep={prof:S.trd.prof,vol:S.trd.vol,cost:S.trd.cost};trdGen();Object.assign(S.trd,keep);sfx('up');toast('Yeni teklifler geldi','y');render()}
 });
+{const w=(k,i)=>{const f=A[k];A[k]=t=>{const m=S.money;const r=f(t);borAct(i,Math.abs(S.money-m));return r}};w('sell',2);w('buy',2);w('deliver',3)}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t||t.disabled||!t.dataset.a)return;const f=A[t.dataset.a];if(f){if(t.tagName==='BUTTON'&&!['claim','deliver','sell','crate','daily','build','up','buyplot','cap','turbo'].includes(t.dataset.a))sfx('tap');f(t)}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sheet&&sheet.k!=='modal')closeSheet();if(e.key==='Enter'&&e.target.id==='nm0')A.start();if(e.key==='Enter'&&e.target.id==='lpw')A.elogin()});
 
