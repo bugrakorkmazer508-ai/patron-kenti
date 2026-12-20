@@ -410,7 +410,7 @@ input[type=number],input[type=text],input[type=email],input[type=password],texta
 .trlg{position:absolute;left:10px;bottom:10px;display:flex;gap:10px;background:rgba(16,24,48,.8);color:#fff;font:700 11.5px Nunito,sans-serif;border-radius:10px;padding:6px 9px;pointer-events:none}.sw{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px;border:1px solid rgba(255,255,255,.6)}.sw.me{background:#ff7a2f}.sw.tk{background:#7c64c8}.sw.fr{background:#e8d79a}
 .trlogin{position:absolute;left:50%;transform:translateX(-50%);top:10px}.trw .zoom{top:10px}
 .ilhd{display:flex;gap:12px;align-items:center;margin-bottom:10px}.ilmini{width:110px;height:84px;flex:none;background:#1d5f99;border-radius:12px}.ilhd small{display:block;margin-top:3px;font-size:13px}
-.hlist{max-height:52vh;overflow:auto;margin-top:8px;display:flex;flex-direction:column;gap:6px}.hrow{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:12px;background:rgba(255,255,255,.07);border:0;color:inherit;text-align:left;font:inherit;cursor:pointer}.hrow>span:nth-child(2){flex:1}.hrow small{display:block;opacity:.75;font-size:12px}.hrow em{font-style:normal;font-weight:800;color:#41e08a}.hrow.tk{opacity:.5}.hrow.tk em{color:#ff8a7a;font-size:12px}.pl8{font:900 13px Nunito;background:#fff;color:#111;border:2px solid #1f3a8a;border-radius:5px;padding:1px 5px;flex:none}</style>
+.hlist{max-height:52vh;overflow:auto;margin-top:8px;display:flex;flex-direction:column;gap:6px}.hrow{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:12px;background:rgba(255,255,255,.07);border:0;color:inherit;text-align:left;font:inherit;cursor:pointer}.hrow>span:nth-child(2){flex:1}.hrow small{display:block;opacity:.75;font-size:12px}.hrow em{font-style:normal;font-weight:800;color:#41e08a}.hrow.tk{opacity:.5}.hrow.tk em{color:#ff8a7a;font-size:12px}.pl8{font:900 13px Nunito;background:#fff;color:#111;border:2px solid #1f3a8a;border-radius:5px;padding:1px 5px;flex:none}.omr .tb{display:flex;flex-direction:column;gap:4px}.lnk2{color:#7dd3fc;font-weight:800;cursor:pointer;text-decoration:underline}.omits{display:flex;gap:6px;overflow-x:auto;padding:4px 0 8px}.omit{flex:none;width:58px;border-radius:12px;background:rgba(255,255,255,.07);border:2px solid transparent;color:inherit;padding:6px 2px;display:flex;flex-direction:column;align-items:center;cursor:pointer}.omit.on{border-color:#22c55e;background:rgba(34,197,94,.15)}.omit svg{width:30px;height:30px}.omit small{font-size:11px}select#omto{width:100%;border-radius:12px;padding:10px;background:#f1f4fb;color:#111a30;font:700 15px Nunito;border:0}.lsub{flex-wrap:wrap}</style>
 </head>
 <body>
 <header>
@@ -1378,7 +1378,7 @@ Object.assign(ICN,{
 });
 MENU.splice(6,0,['go','ticaret','Toptan Ticaret',()=>ICN.truck()],['go','arge','Ar-Ge',()=>ICN.flask()],['go','borsa','Borsa',()=>ICN.stock()]);
 MENU.splice(MENU.length-1,0,['go','dunya','Dünya Sırası',()=>ICN.users()]);
-MENU.splice(0,0,['go','turkiye','Türkiye Haritası',()=>ICN.tower()],['go','yonetici','Yönetici',()=>ICN.gear()],['go','arkadas','Arkadaşlar',()=>ICN.users()]);
+MENU.splice(0,0,['go','turkiye','Türkiye Haritası',()=>ICN.tower()],['go','opazar','Oyuncu Pazarı',()=>ICN.users()],['go','yonetici','Yönetici',()=>ICN.gear()],['go','arkadas','Arkadaşlar',()=>ICN.users()]);
 
 /* ---------- Bulut kaydı ve hesap (Firebase) ---------- */
 const FB_CFG={apiKey:"AIzaSyD8ITomtwTo4G0uklJDBPgPr3_9GY6FwXg",authDomain:"patron-kenti.firebaseapp.com",projectId:"patron-kenti",storageBucket:"patron-kenti.firebasestorage.app",messagingSenderId:"1013358210591",appId:"1:1013358210591:web:b5a084068771236b7b6f2a"};
@@ -1399,7 +1399,7 @@ async function cloudInit(){
     try{await fb.A.getRedirectResult(fb.auth)}catch(e){}
     fb.A.onAuthStateChanged(fb.auth,async u=>{
       const was=CL.user&&CL.user.uid;CL.user=u;
-      if(u&&u.uid!==was){await cloudPull();setTimeout(()=>{frLoad(true);visLoad(true);trLoad(true)},1500)}
+      if(u&&u.uid!==was){await cloudPull();setTimeout(()=>{frLoad(true);visLoad(true);trLoad(true);omLoad(true)},1500)}
       if(!u){CL.st='off'}
       if(sheet&&sheet.k==='hesap')openSheet({k:'hesap'});
       if(tab==='sirket'||tab==='dunya')render();
@@ -1456,7 +1456,7 @@ async function needFb(){try{return await fbLoad()}catch(e){toast('Sunucuya bağl
 function vDunya(){
   if(!CL.board)boardLoad();if(CL.user)frLoad();
   const me=CL.user&&CL.user.uid;
-  const rows=(CL.board||[]).map((r,i)=>`<div class="lrow ${r.id===me?'me':''}" data-a="prof" data-id="${esc(r.id)}" style="cursor:pointer"><span class="rk">${i<3?['🥇','🥈','🥉'][i]:i+1}</span><b><i class="odot2 ${ONL(r.t)||r.id===me?'on':''}"></i>${esc(r.n||'Patron')}${r.id===me?' (sen)':''}</b><span class="sc">${tl(r.w||0)}</span><div class="lsub" style="grid-column:2/4"><small class="hint">Seviye ${r.lv||1} · ${TIERS[r.tier||0]} Lig · ${r.id===me?'Çevrimiçi':seen(r.t)}</small>${reqBtn(r.id,r.n)}</div></div>`).join('');
+  const rows=(CL.board||[]).map((r,i)=>`<div class="lrow ${r.id===me?'me':''}" data-a="prof" data-id="${esc(r.id)}" style="cursor:pointer"><span class="rk">${i<3?['🥇','🥈','🥉'][i]:i+1}</span><b><i class="odot2 ${ONL(r.t)||r.id===me?'on':''}"></i>${esc(r.n||'Patron')}${r.id===me?' (sen)':''}</b><span class="sc">${tl(r.w||0)}</span><div class="lsub" style="grid-column:2/4"><small class="hint">Seviye ${r.lv||1} · ${TIERS[r.tier||0]} Lig · ${r.id===me?'Çevrimiçi':seen(r.t)}</small>${r.id!==me?`<button class="btn sm sec" data-a="omf" data-id="${esc(r.id)}" data-n="${esc(r.n||'Patron')}">Pazarı</button>`:''}${reqBtn(r.id,r.n)}</div></div>`).join('');
   return `<section class="card hero2" style="--h1:#2b6be0;--h2:#173f99">${ICN.users()}<div><h2>Dünya Sıralaması</h2><p class="hint">Gerçek oyuncular şirket değerine göre sıralanır. Listede yer almak için giriş yap.</p></div></section>
   ${CL.user?'':'<button class="btn gold wide" data-a="hesap" style="margin-bottom:12px">Giriş yap ve sıralamaya gir</button>'}
   <section class="card"><div class="ch"><h2>En değerli 50 şirket</h2><button class="btn sm sec" data-a="brefresh">Yenile</button></div>${CL.board==null?'<p class="hint">Yükleniyor…</p>':rows||'<p class="hint">Henüz kimse yok. İlk sen ol!</p>'}</section>`;
@@ -1552,7 +1552,7 @@ function vPazar(){
   const un=new Set(unlockedItems());
   const F=[['all','Hepsi'],['have','Elimdekiler'],['0','Hammadde'],['1','Yarı mamul'],['2','Ürün']];
   const list=IDS.filter(id=>mf==='all'||(mf==='have'?(S.inv[id]||0)>0:IT[id].tier==+mf));
-  return `<button class="ban wide2" style="--b1:#ea580c;--b2:#9a3412;height:78px;width:100%;margin-bottom:12px" data-a="go" data-v="ticaret">${ICN.truck()}<b>Şehir toptancılarından daha ucuza al →</b></button><h2>Toptan pazar</h2><p class="sub">Fiyatlar her an değişir. Pazara satış %20 düşük, alış %20 yüksek fiyattan yapılır.</p>
+  return `<button class="ban wide2" style="--b1:#ea580c;--b2:#9a3412;height:78px;width:100%;margin-bottom:12px" data-a="go" data-v="ticaret">${ICN.truck()}<b>Şehir toptancılarından daha ucuza al →</b></button><button class="ban wide2" style="--b1:#0e7490;--b2:#164e63;height:70px;width:100%;margin-bottom:12px" data-a="go" data-v="opazar">${ICN.users()}<b>Oyuncu Pazarı · Gerçek oyuncularla al-sat →</b></button><h2>Toptan pazar</h2><p class="sub">Fiyatlar her an değişir. Pazara satış %20 düşük, alış %20 yüksek fiyattan yapılır.</p>
   <div class="filters">${F.map(([k,n])=>`<button class="${mf===k?'on':''}" data-a="mf" data-v="${k}">${n}</button>`).join('')}</div>
   ${list.map(id=>`<div class="mrow">${ic(id)}<div class="mn"><b>${IT[id].n}</b>${un.has(id)?'':'<small>Henüz üretilemiyor</small><br>'}<small>Elinde <span id="q-${id}"></span> · Satış <span id="sp-${id}"></span></small></div><svg viewBox="0 0 100 30" preserveAspectRatio="none" id="sk-${id}"></svg><div class="mp"><b id="p-${id}"></b><small id="c-${id}"></small></div><div class="mb"><button class="btn sm sec" data-a="qty" data-act="sell" data-id="${id}" id="s1-${id}">Sat</button><button class="btn sm" data-a="sell" data-id="${id}" data-q="all" id="s2-${id}">Tümü</button><button class="btn sm ok" data-a="qty" data-act="buy" data-id="${id}" id="b1-${id}">Al</button></div></div>`).join('')}
   ${list.length?'':'<div class="empty-ord">Burada gösterilecek ürün yok.</div>'}`;
@@ -1704,7 +1704,7 @@ function profHTML(){const id=sheet.id,d=sheet.d,me=CL.user&&id===CL.user.uid,fr=
   <div class="whybox" style="margin-top:12px;border-color:#b45309;background:rgba(180,83,9,.14)"><b style="color:#fbbf24">Ayrıntılar henüz gelmedi</b><p>${esc(d.n||'Bu oyuncu')} oyunun eski sürümünü açık tutuyor. Sayfayı yenileyip oyuna girdiğinde tesisleri, başarımları, satışları ve teslimatları burada görünecek.</p></div>`:`<div class="row3"><div class="mini"><small>Şirket değeri</small><b>${tl(d.w||0)}</b></div><div class="mini"><small>Tesis</small><b>${p.b!=null?fmt(p.b):'?'}</b></div><div class="mini"><small>Başarım</small><b>${p.a!=null?fmt(p.a):'?'}</b></div></div>
   <div class="row3" style="margin-top:8px"><div class="mini"><small>Satılan ürün</small><b>${p.s!=null?fmt(p.s):'?'}</b></div><div class="mini"><small>Teslimat</small><b>${p.o!=null?fmt(p.o):'?'}</b></div><div class="mini"><small>Ticaret kârı</small><b>${p.pf!=null?tl(p.pf):'?'}</b></div></div>
   ${p.top&&p.top.length?`<h3 class="h3s">En çok sahip olduğu tesisler</h3>${p.top.map(x=>{const n=Array.isArray(x)?x[0]:x.n,c=Array.isArray(x)?x[1]:x.c;return `<div class="kv"><span>${esc(n)}</span><b>${c} tane</b></div>`}).join('')}`:'<p class="hint">Bu oyuncu henüz ayrıntılı profil bilgisi paylaşmadı. Oyunu güncelleyince görünecek.</p>'}`}
-  ${me?'':`<div class="row2" style="margin-top:12px">${fr?`<button class="btn ok" data-a="frsend" data-id="${esc(id)}">Para gönder</button>`:(reqBtn(id,d.n)||'<span></span>')}<button class="btn sec" data-a="close">Kapat</button></div><p class="hint">Bu oyuncu profilini ziyaret ettiğini görebilir.</p>`}`}
+  ${me?'':`<div class="row2" style="margin-top:12px">${fr?`<button class="btn ok" data-a="frsend" data-id="${esc(id)}">Para gönder</button>`:(reqBtn(id,d.n)||'<span></span>')}<button class="btn sec" data-a="omf" data-id="${esc(id)}" data-n="${esc(d.n||'Patron')}">Pazarını gör</button></div><p class="hint">Bu oyuncu profilini ziyaret ettiğini görebilir.</p>`}`}
 function visHTML(){if(!CL.user)return '';visLoad();const L=VIS.list;
   return `<h3 class="h3s">Profilini ziyaret edenler${L&&L.length?` <small class="hint" style="font-size:13px">${L.length} kişi</small>`:''}</h3><section class="card">${L==null?'<p class="hint">Yükleniyor…</p>':L.length?L.slice(0,20).map(v=>`<button class="frrow vrow" data-a="prof" data-id="${esc(v.from)}"><span class="frav">${esc((v.fn||'?').slice(0,1))}</span><div><b>${esc(v.fn||'Bir oyuncu')}</b><small>Seviye ${v.lv||1} · ${ago(v.t)}</small></div><span class="hint">Profil ›</span></button>`).join(''):'<p class="hint">Henüz kimse profilini ziyaret etmedi. Arkadaşlarına kodunu gönder.</p>'}<button class="btn sm sec wide" data-a="profme" style="margin-top:8px">Kendi profilimi gör</button></section>`}
 function ago(t){const m=Math.floor((Date.now()-t)/60000);return m<1?'az önce':m<60?m+' dk önce':m<1440?Math.floor(m/60)+' saat önce':Math.floor(m/1440)+' gün önce'}
@@ -1771,6 +1771,7 @@ function trSVG(){
    <text x="560" y="30" class="seal">KARADENİZ</text><text x="520" y="575" class="seal">AKDENİZ</text><text x="40" y="380" class="seal" transform="rotate(-80 40 380)">EGE DENİZİ</text>`;
   return `<svg id="trsvg" viewBox="${tvb.x} ${tvb.y} ${tvb.w} ${tvb.h}">${sea}<g transform="translate(3,7)" fill="#3b2f22" opacity=".55">${shadow}</g><g transform="translate(1.5,3.5)" fill="#7a6447">${shadow}</g><g>${land}</g><g class="rts">${rt}</g><g style="pointer-events:none">${mk}</g><g style="pointer-events:none">${lab}</g></svg>`}
 function ilBox(p){const n=ILP[p][4].match(/-?[\d.]+/g).map(Number);let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(let i=0;i<n.length;i+=2){x0=Math.min(x0,n[i]);x1=Math.max(x1,n[i]);y0=Math.min(y0,n[i+1]);y1=Math.max(y1,n[i+1])}let w=x1-x0,h=y1-y0;const a=110/84;if(w/h<a){const nw=h*a;x0-=(nw-w)/2;w=nw}else{const nh=w/a;y0-=(nh-h)/2;h=nh}const m=w*.08;return `${(x0-m).toFixed(1)} ${(y0-m*a/1.3).toFixed(1)} ${(w+2*m).toFixed(1)} ${(h+2*m/a*1.3).toFixed(1)}`}
+const MOVE_ON=false;
 function mvCost(p){return (S.mv||0)<1?0:Math.round(ILBASE[ILP[p][3]]*0.5)}
 function ilCluster(p,t,me,col,home){const c=me?'#ff6a3d':shadeH(col);let ks;
   if(home){const cnt={};S.plots.forEach(x=>{if(x.b){const k=B[x.b.t].k;cnt[k]=(cnt[k]||0)+1}});ks=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).map(x=>x[0]).filter(k=>k!=='field').slice(0,3)}
@@ -1808,9 +1809,9 @@ function ilHTML(){const p=sheet.p,[,n,r,t]=ILP[p],ow=ilOwner(p),me=ow&&(ow.o===m
   return hd+`<div class="ilhd"><svg viewBox="${ilBox(p)}" class="ilmini"><path d="${ILP[p][4]}" fill="${ow?ow.col:REGC[r]}" stroke="#fff" stroke-width="1"/></svg><div><b>${REG[r]} Bölgesi</b><small>${'★'.repeat(t)}${'☆'.repeat(5-t)} ${ILTN[t]}</small><small>Gelir bonusu: <b class="og">+%${(t*1.5).toLocaleString('tr-TR')}</b></small></div></div>
   ${ow?`<div class="kv"><span>Sahibi</span><b data-a="prof" data-id="${esc(ow.o)}" style="cursor:pointer"><i class="sw" style="background:${ow.col}"></i>${esc(ow.on||'Patron')}${me?' (sen)':''}</b></div>`:'<div class="kv"><span>Durum</span><b class="og">Boş, satın alınabilir</b></div>'}
   <div class="kv"><span>${REG[r]} bölgesinde senin</span><b>${regOwn(r)} / ${REGN[r]} il</b></div>
-  ${p===S.home?`<p class="hint">Burası ana şehrin. Şehir ekranındaki bütün tesislerin burada. Başka bir ile taşımak için haritada boş bir ile dokun ve "Ana şehrimi buraya taşı"ya bas. ${(S.mv||0)<1?'İlk taşıma ücretsiz.':''}</p>`:''}
+  ${p===S.home?`<p class="hint">Burası ana şehrin. Şehir ekranındaki bütün tesislerin burada.</p>`:''}
   ${ow?(me?(p===S.home?'':`<button class="btn sec wide" data-a="ilsell" data-p="${p}">İli bırak (parası iade edilmez)</button>`):''):
-   CL.user?`${S.home?`<button class="btn blue wide" data-a="ilmove" data-p="${p}" style="margin-bottom:8px">Ana şehrimi buraya taşı · ${mvCost(p)?tl(mvCost(p)):'Ücretsiz'}</button>`:''}<button class="btn ok wide" data-a="ilbuy" data-p="${p}" ${S.money<c?'disabled':''}>Satın al · ${tl(c)}</button>${S.money<c?'<p class="hint or">Paran yetmiyor.</p>':''}<p class="hint">Her yeni il bir öncekinden %18 daha pahalı.</p>`:'<button class="btn gold wide" data-a="hesap">İl almak için giriş yap</button>'}`}
+   CL.user?`${S.home&&MOVE_ON?`<button class="btn blue wide" data-a="ilmove" data-p="${p}" style="margin-bottom:8px">Ana şehrimi buraya taşı · ${mvCost(p)?tl(mvCost(p)):'Ücretsiz'}</button>`:''}<button class="btn ok wide" data-a="ilbuy" data-p="${p}" ${S.money<c?'disabled':''}>Satın al · ${tl(c)}</button>${S.money<c?'<p class="hint or">Paran yetmiyor.</p>':''}<p class="hint">Her yeni il bir öncekinden %18 daha pahalı.</p>`:'<button class="btn gold wide" data-a="hesap">İl almak için giriş yap</button>'}`}
 function homeHTML(){const q=(sheet.q||'').toLocaleLowerCase('tr');const tk=p=>TRM.c[p]&&(!CL.user||TRM.c[p].o!==CL.user.uid);
   const L=IL.filter(x=>!q||x[1].toLocaleLowerCase('tr').includes(q)).sort((a,b)=>a[1].localeCompare(b[1],'tr'));
   const has=S.plots.some(p=>p.b);
@@ -1819,6 +1820,44 @@ function homeHTML(){const q=(sheet.q||'').toLocaleLowerCase('tr');const tk=p=>TR
   <input type="text" id="hq" placeholder="İl ara (ör. Konya)" value="${esc(sheet.q||'')}">
   <div class="hlist">${L.map(([p,n,r,t])=>{const x=tk(p);return `<button class="hrow ${x?'tk':''}" ${x?'disabled':''} data-a="homepick" data-p="${p}"><span class="pl8">${String(p).padStart(2,'0')}</span><span><b>${n}</b><small>${REG[r]} · ${'★'.repeat(t)}</small></span><em>${x?esc(TRM.c[p].on||'Dolu'):'Seç'}</em></button>`}).join('')}</div>`}
 document.addEventListener('input',e=>{if(e.target.id==='hq'&&sheet&&sheet.k==='home'){sheet.q=e.target.value;const pos=e.target.selectionStart;renderSheet();const h=$('#hq');if(h){h.focus();h.setSelectionRange(pos,pos)}}});
+/* ---------- v22: Oyuncu Pazarı ---------- */
+const OM={list:null,mine:[],t:0,busy:false,f:null};const OMMAX=10;
+const omLim=id=>[Math.max(0.01,price(id)*0.3),price(id)*3];
+async function omLoad(force){if(!CL.user||OM.busy)return;const fb=CL.fb||await needFb();if(!fb)return;if(!force&&Date.now()-OM.t<15000)return;OM.busy=true;
+  try{const F=fb.F,db=fb.db;const[a,m]=await Promise.all([F.getDocs(F.query(F.collection(db,'mkt'),F.where('st','==','o'),F.limit(200))),F.getDocs(F.query(F.collection(db,'mkt'),F.where('s','==',CL.user.uid),F.limit(100)))]);
+    OM.list=a.docs.map(d=>({k:d.id,...d.data()})).filter(x=>IT[x.id]&&(!x.to||x.to===CL.user.uid||x.s===CL.user.uid)).sort((x,y)=>y.t-x.t);
+    OM.mine=m.docs.map(d=>({k:d.id,...d.data()})).sort((x,y)=>y.t-x.t);OM.t=Date.now();
+    for(const x of OM.mine.filter(x=>x.st==='s')){try{await F.updateDoc(F.doc(db,'mkt',x.k),{st:'d'});const v=x.q*x.p;earn(v,'mkt');x.st='d';toast(`${x.bn||'Bir oyuncu'} ${fmt(x.q)} ${IT[x.id].n} aldı: +${tl(v)}`,'g');sfx('cash');save()}catch(e){}}
+    if(tab==='opazar')render()}catch(e){console.warn(e);OM.err=e.code||e.message;if(tab==='opazar')render()}
+  OM.busy=false}
+setInterval(()=>{if(CL.user)omLoad(tab==='opazar')},45000);
+function omRow(x,mine){const mp=price(x.id),pc=Math.round((x.p/mp-1)*100),me=CL.user&&x.s===CL.user.uid;
+  const st={o:'Satışta',s:'Satıldı, para geliyor',d:'Satıldı ✓',c:'İptal edildi'}[x.st]||'';
+  return `<div class="trow omr">${ic(x.id)}<div class="tn"><b>${fmt(x.q)} ${IT[x.id].n}</b><small>${mine?st+(x.bn?' · Alan: '+esc(x.bn):''):`<span class="lnk2" data-a="omf" data-id="${esc(x.s)}" data-n="${esc(x.sn||'Patron')}">${esc(x.sn||'Patron')}</span>`}${x.to?(mine?' · Özel: '+esc(x.tn||''):' · <span class="og">Sana özel</span>'):''}</small></div>
+   <div class="tp"><b>${tlp(x.p)}</b><small class="${pc<=0?'og':'or'}">Piyasadan %${Math.abs(pc)} ${pc<=0?'ucuz':'pahalı'}</small><small>Toplam ${tl(x.p*x.q)}</small></div>
+   <div class="tb">${mine?(x.st==='o'?`<button class="btn sm sec" data-a="omcan" data-k="${x.k}">Geri çek</button>`:''):me?'<small class="hint">Senin</small>':`<button class="btn sm ok" data-a="ombuy" data-k="${x.k}">Satın al</button>`}</div></div>`}
+function vOpazar(){
+  const hero=`<section class="card hero2" style="--h1:#0e7490;--h2:#164e63">${ICN.users()}<div><h2>Oyuncu Pazarı</h2><p class="hint">Gerçek oyuncularla al-sat yap. Deponla ilan ver, başkasının ilanından satın al. Satıcının adı ve pazarı görünür.</p></div></section>`;
+  if(!CL.user)return hero+`<section class="card"><p>Oyuncu pazarı için giriş yapman gerekiyor.</p><button class="btn gold wide" data-a="hesap">Giriş yap</button></section>`;
+  omLoad();const L=OM.list,open=OM.mine.filter(x=>x.st==='o').length,f=OM.f;
+  const shown=L?L.filter(x=>!f||x.s===f.id):null;
+  return hero+`<section class="card"><div class="row3"><div class="mini"><small>Açık ilan</small><b>${L?L.length:'…'}</b></div><div class="mini"><small>İlanların</small><b>${open}/${OMMAX}</b></div><div class="mini"><small>Satıcı</small><b>${L?new Set(L.map(x=>x.s)).size:'…'}</b></div></div>
+   <div class="row2" style="margin-top:8px"><button class="btn ok" data-a="omnew" ${open>=OMMAX?'disabled':''}>+ İlan ver</button><button class="btn sec" data-a="omref">Yenile</button></div></section>
+  ${OM.mine.length?`<h3 class="h3s">Senin ilanların</h3><section class="card">${OM.mine.filter(x=>x.st!=='c').slice(0,15).map(x=>omRow(x,true)).join('')}</section>`:''}
+  <h3 class="h3s">${f?`${esc(f.n)} adlı oyuncunun pazarı <button class="btn sm sec" data-a="omf" data-id="" style="float:right">Tümünü göster</button>`:'Bütün ilanlar'}</h3>
+  ${f?`<div class="row2" style="margin-bottom:8px"><button class="btn sm sec" data-a="prof" data-id="${esc(f.id)}">Profilini gör</button><button class="btn sm blue" data-a="omnew" data-to="${esc(f.id)}" data-tn="${esc(f.n)}">Ona özel ilan ver</button></div>`:''}
+  <section class="card">${shown==null?'<p class="hint">Yükleniyor…</p>':shown.length?shown.map(x=>omRow(x,false)).join(''):`<p class="hint">${f?'Bu oyuncunun açık ilanı yok.':'Henüz ilan yok. İlk ilanı sen ver!'}</p>`}${OM.err?`<p class="hint or">Bağlantı hatası: ${esc(OM.err)}</p>`:''}</section>
+  <p class="hint">Fiyat piyasa fiyatının %30'u ile 3 katı arasında olabilir. İlan verince mal deponden ayrılır, geri çekersen geri gelir. Satılınca paran otomatik hesabına geçer.</p>`}
+function omNewHTML(){const ids=IDS.filter(id=>(S.inv[id]||0)>0).sort((a,b)=>IT[a].n.localeCompare(IT[b].n,'tr')),id=sheet.id&&S.inv[sheet.id]>0?sheet.id:ids[0],hd=`<div class="pnh"><h3>Pazara ilan ver</h3><button class="x" data-a="close" aria-label="Kapat">×</button></div>`;
+  if(!id)return hd+'<p>Deponda satacak ürün yok.</p>';const[lo,hi]=omLim(id),h=S.inv[id];
+  return hd+`<label class="hint">Ürün</label><div class="omits">${ids.map(x=>`<button class="omit ${x===id?'on':''}" data-a="omsel" data-id="${x}">${ic(x)}<small>${fmt(S.inv[x])}</small></button>`).join('')}</div>
+  <div class="kv"><span>${IT[id].n} · elinde</span><b>${fmt(h)}</b></div><div class="kv"><span>Piyasa fiyatı</span><b>${tlp(price(id))}</b></div>
+  <div class="row2"><div><label class="hint">Miktar</label><input type="number" id="omq" inputmode="numeric" min="1" max="${h}" value="${Math.min(h,sheet.q||Math.min(h,50))}"></div><div><label class="hint">Birim fiyat (₺)</label><input type="number" id="omp" inputmode="decimal" step="0.1" value="${(sheet.p||price(id)).toFixed(1)}"></div></div>
+  <small class="hint">Fiyat aralığı: ${tlp(lo)} – ${tlp(hi)}</small>
+  <label class="hint" style="display:block;margin-top:8px">Kime satılsın?</label><select id="omto"><option value="">Herkes görebilsin</option>${(S.fr||[]).map(f=>`<option value="${esc(f.id)}" ${sheet.to===f.id?'selected':''}>Sadece ${esc(f.n)}</option>`).join('')}${sheet.to&&!(S.fr||[]).some(f=>f.id===sheet.to)?`<option value="${esc(sheet.to)}" selected>Sadece ${esc(sheet.tn||'bu oyuncu')}</option>`:''}</select>
+  <div class="obsum"><span>Satılınca alacağın</span><b id="omtot" class="og"></b></div><button class="btn ok wide" data-a="omput" data-id="${id}">İlanı yayınla</button>`}
+function omSync(){const q=$('#omq'),p=$('#omp'),t=$('#omtot');if(q&&p&&t)t.textContent=tl((Math.floor(+q.value)||0)*(+p.value||0))}
+document.addEventListener('input',e=>{if(e.target.id==='omq'||e.target.id==='omp')omSync()});
 function vSiparis(){
   return `<h2>Teslimat siparişleri</h2><p class="sub">Firmalar ürün ister, sen kamyonla teslim edersin. Ödül pazar fiyatının yaklaşık iki katı.</p>
   <div class="row" style="margin:-4px 0 12px"><button class="btn sm gold" data-a="reroll" data-gcost="3">Tüm siparişleri yenile · 3 elmas</button></div>
@@ -1851,7 +1890,7 @@ function vSirket(){
   </div>`;
 }
 function render(){
-  const V={turkiye:vTurkiye,arkadas:vArkadas,yonetici:vYon,ticaret:vTicaret,ev:vEv,kat:vKat,banka:vBanka,odul:vOdul,sehir:vSehir,pazar:vPazar,siparis:vSiparis,lig:vLig,sirket:vSirket,arge:vArge,borsa:vBorsa,dunya:vDunya};
+  const V={opazar:vOpazar,turkiye:vTurkiye,arkadas:vArkadas,yonetici:vYon,ticaret:vTicaret,ev:vEv,kat:vKat,banka:vBanka,odul:vOdul,sehir:vSehir,pazar:vPazar,siparis:vSiparis,lig:vLig,sirket:vSirket,arge:vArge,borsa:vBorsa,dunya:vDunya};
   $('#main').innerHTML=V[tab]();if(tab==='sehir'){renderMap()}if(tab==='turkiye'){trPaint();if(!tvb.ok){tvb.ok=1;trFocus(S.home,S.home?560:TRW)}}
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===tab||(tab==='kat'&&b.dataset.v==='ev')));
   update();
@@ -1940,6 +1979,7 @@ function renderSheet(){
   if(sheet.k==='modal'){pn.innerHTML=sheet.h;return}
   if(sheet.k==='menu'){pn.innerHTML=menuHTML();return}
   if(sheet.k==='hesap'){pn.innerHTML=hesapHTML();return}
+  if(sheet.k==='omnew'){pn.innerHTML=omNewHTML();setTimeout(omSync,0);return}
   if(sheet.k==='il'){pn.innerHTML=ilHTML();return}
   if(sheet.k==='home'){pn.innerHTML=homeHTML();return}
   if(sheet.k==='prof'){pn.innerHTML=profHTML();return}
@@ -2088,7 +2128,7 @@ const A={
     if(CL.user){try{await ilClaim(p)}catch(e){toast('Bu il az önce alındı, başka bir il seç','b');await trLoad(true);renderSheet();return}}
     S.home=p;S.ils=[...new Set([p,...myIls()])];save();if(CL.user)cloudPush();closeSheet();sfx('level');confetti();
     toast(S.plots.some(x=>x.b)?'Bütün tesislerin '+ILP[p][1]+' iline taşındı!':ILP[p][1]+' artık ana şehrin!','g');tvb.ok=0;render()},
-  ilmove:async t=>{const p=+t.dataset.p,old=S.home,c=mvCost(p);if(!CL.user||!old||p===old)return;if(S.money<c){toast('Paran yetmiyor','b');return}
+  ilmove:async t=>{if(!MOVE_ON)return;const p=+t.dataset.p,old=S.home,c=mvCost(p);if(!CL.user||!old||p===old)return;if(S.money<c){toast('Paran yetmiyor','b');return}
     if(!t.dataset.ok){t.dataset.ok=1;t.textContent='Emin misin? '+ILP[old][1]+' → '+ILP[p][1];return}t.disabled=true;await trLoad(true);
     if(TRM.c[p]&&TRM.c[p].o!==CL.user.uid){toast('Bu il az önce alındı','b');renderSheet();return}
     try{await ilClaim(p);const F=CL.fb.F;await F.deleteDoc(F.doc(CL.fb.db,'cities',String(old)));delete TRM.c[old]}catch(e){toast('Taşınamadı: '+(e.code||e.message),'b');renderSheet();return}
@@ -2101,6 +2141,28 @@ const A={
     toast(ILP[p][1]+' artık senin! Gelir bonusun +%'+Math.round(ilBonus()*100),'g');closeSheet();if(tab==='turkiye')trPaint()},
   ilsell:async t=>{const p=+t.dataset.p;if(p===S.home)return;if(!t.dataset.ok){t.dataset.ok=1;t.textContent='Emin misin? Bu ili bırak';return}
     try{const F=CL.fb.F;await F.deleteDoc(F.doc(CL.fb.db,'cities',String(p)))}catch(e){toast('Bırakılamadı','b');return}delete TRM.c[p];S.ils=myIls().filter(x=>x!==p);save();closeSheet();toast(ILP[p][1]+' bırakıldı','y');if(tab==='turkiye')trPaint()},
+  omref:()=>omLoad(true),
+  omf:t=>{OM.f=t.dataset.id?{id:t.dataset.id,n:t.dataset.n||'Oyuncu'}:null;if(sheet)closeSheet();tab='opazar';render();scrollTo(0,0)},
+  omnew:t=>openSheet({k:'omnew',to:t.dataset.to||'',tn:t.dataset.tn||''}),
+  omsel:t=>{sheet.id=t.dataset.id;sheet.p=null;sheet.q=null;renderSheet()},
+  omput:async t=>{const id=t.dataset.id,q=Math.floor(+$('#omq').value||0),p=Math.round((+$('#omp').value||0)*10)/10,to=$('#omto').value,[lo,hi]=omLim(id);
+    if(q<1||q>(S.inv[id]||0)){toast('Miktar geçersiz','b');return}if(p<lo||p>hi){toast('Fiyat '+tlp(lo)+' ile '+tlp(hi)+' arasında olmalı','b');return}
+    if(OM.mine.filter(x=>x.st==='o').length>=OMMAX){toast('En fazla '+OMMAX+' açık ilanın olabilir','b');return}
+    const fb=await needFb();if(!fb||!CL.user)return;t.disabled=true;S.inv[id]-=q;update();
+    const tn=to?(((S.fr||[]).find(f=>f.id===to)||{}).n||sheet.tn||''):'';
+    try{const F=fb.F,d={s:CL.user.uid,sn:String(S.name).slice(0,24),id,q,p,t:Date.now(),st:'o',to:to||'',tn:String(tn).slice(0,24),b:'',bn:''};const r=await F.addDoc(F.collection(fb.db,'mkt'),d);
+      OM.mine.unshift({k:r.id,...d});if(OM.list)OM.list.unshift({k:r.id,...d});save();cloudPush();closeSheet();sfx('cash');toast(fmt(q)+' '+IT[id].n+' pazara çıktı'+(tn?' ('+tn+' için)':''),'g');render()}
+    catch(e){S.inv[id]=(S.inv[id]||0)+q;t.disabled=false;toast('İlan verilemedi: '+(e.code||e.message),'b');update()}},
+  omcan:async t=>{const x=OM.mine.find(y=>y.k===t.dataset.k);if(!x||x.st!=='o')return;if(!t.dataset.ok){t.dataset.ok=1;t.textContent='Emin misin?';return}t.disabled=true;
+    try{const F=CL.fb.F;await F.updateDoc(F.doc(CL.fb.db,'mkt',x.k),{st:'c'});x.st='c';S.inv[x.id]=(S.inv[x.id]||0)+x.q;if(OM.list)OM.list=OM.list.filter(y=>y.k!==x.k);save();cloudPush();toast(fmt(x.q)+' '+IT[x.id].n+' depona geri döndü','g');render()}
+    catch(e){t.disabled=false;toast('Geri çekilemedi (satılmış olabilir)','b');omLoad(true)}},
+  ombuy:async t=>{const x=(OM.list||[]).find(y=>y.k===t.dataset.k);if(!x||!CL.user)return;const c=x.q*x.p;
+    if(S.money<c){toast('Paran yetmiyor: '+tl(c),'b');return}if(invTot()+x.q>capOf(S.cap)){toast('Depoda yer yok','b');return}
+    if(!t.dataset.ok){t.dataset.ok=1;t.textContent='Onayla · '+tl(c);t.classList.add('gold');return}t.disabled=true;
+    try{const F=CL.fb.F;await F.updateDoc(F.doc(CL.fb.db,'mkt',x.k),{st:'s',b:CL.user.uid,bn:String(S.name).slice(0,24),bt:Date.now()});
+      S.money-=c;S.inv[x.id]=(S.inv[x.id]||0)+x.q;OM.list=OM.list.filter(y=>y!==x);borAct(2,c);save();cloudPush();const[a,b]=ctr(t);burst(a,b,['#0e7490','#fff','#ffc23c'],16,60);sfx('cash');
+      toast(`${x.sn} adlı oyuncudan ${fmt(x.q)} ${IT[x.id].n} aldın: −${tl(c)}`,'g');render()}
+    catch(e){toast('Bu ilan az önce satıldı ya da kaldırıldı','b');omLoad(true)}},
   reject:t=>{S.ord[+t.dataset.i]={cd:30};render()},
   reroll:()=>{if(S.gems<3)return;S.gems-=3;S.ord=S.ord.map(genOrder);render()},
   claim:t=>{if(!taskDone())return;const r=TASKS[S.task][3];const[x,y]=ctr(t);flyTo(x,y,r.g?5:8,r.g?'gem':'coin');burst(x,y,['#ffc23c','#fff','#ff6a3d'],14,70);sfx('cash');if(r.m)S.money+=r.m;if(r.g)S.gems+=r.g;toast('Görev ödülü: '+rwTxt(r),'y');S.task++;addXp(20*S.task);update();render()},
@@ -2189,7 +2251,7 @@ let lt=performance.now();
 setInterval(()=>{const n=performance.now();let el=Math.min(10800,(n-lt)/1000);lt=n;if(el>3){sim=true;while(el>1){step(1);el--}sim=false}step(el);update();runFx()},1000);
 setInterval(save,5000);
 setInterval(()=>{if(CL.user)cloudPush()},20000);
-const BUILD='b21';
+const BUILD='b23';
 async function verCheck(){try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&!document.getElementById('newver')){const d=document.createElement('button');d.id='newver';d.className='btn gold';d.textContent='Yeni sürüm hazır · Yenile';d.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:96px;z-index:999;box-shadow:0 6px 20px rgba(0,0,0,.4)';d.onclick=()=>location.reload();document.body.appendChild(d)}}catch(e){}}
 if(location.protocol.startsWith('http')){setTimeout(verCheck,8000);setInterval(verCheck,180000)}setInterval(()=>{if(CL.user)frLoad(true)},60000);setInterval(()=>{if(CL.user&&tab==='arkadas')frLoad(true)},20000);
 cloudInit();
