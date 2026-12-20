@@ -1771,6 +1771,7 @@ function trSVG(){
    <text x="560" y="30" class="seal">KARADENİZ</text><text x="520" y="575" class="seal">AKDENİZ</text><text x="40" y="380" class="seal" transform="rotate(-80 40 380)">EGE DENİZİ</text>`;
   return `<svg id="trsvg" viewBox="${tvb.x} ${tvb.y} ${tvb.w} ${tvb.h}">${sea}<g transform="translate(3,7)" fill="#3b2f22" opacity=".55">${shadow}</g><g transform="translate(1.5,3.5)" fill="#7a6447">${shadow}</g><g>${land}</g><g class="rts">${rt}</g><g style="pointer-events:none">${mk}</g><g style="pointer-events:none">${lab}</g></svg>`}
 function ilBox(p){const n=ILP[p][4].match(/-?[\d.]+/g).map(Number);let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(let i=0;i<n.length;i+=2){x0=Math.min(x0,n[i]);x1=Math.max(x1,n[i]);y0=Math.min(y0,n[i+1]);y1=Math.max(y1,n[i+1])}let w=x1-x0,h=y1-y0;const a=110/84;if(w/h<a){const nw=h*a;x0-=(nw-w)/2;w=nw}else{const nh=w/a;y0-=(nh-h)/2;h=nh}const m=w*.08;return `${(x0-m).toFixed(1)} ${(y0-m*a/1.3).toFixed(1)} ${(w+2*m).toFixed(1)} ${(h+2*m/a*1.3).toFixed(1)}`}
+function mvCost(p){return (S.mv||0)<1?0:Math.round(ILBASE[ILP[p][3]]*0.5)}
 function ilCluster(p,t,me,col,home){const c=me?'#ff6a3d':shadeH(col);let ks;
   if(home){const cnt={};S.plots.forEach(x=>{if(x.b){const k=B[x.b.t].k;cnt[k]=(cnt[k]||0)+1}});ks=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).map(x=>x[0]).filter(k=>k!=='field').slice(0,3)}
   if(!ks||!ks.length)ks=[['shop'],['shop','barn'],['factory','shop'],['factory','mill','shop'],['factory','mill','shop']][Math.min(4,t-1)]||['shop'];
@@ -1807,9 +1808,9 @@ function ilHTML(){const p=sheet.p,[,n,r,t]=ILP[p],ow=ilOwner(p),me=ow&&(ow.o===m
   return hd+`<div class="ilhd"><svg viewBox="${ilBox(p)}" class="ilmini"><path d="${ILP[p][4]}" fill="${ow?ow.col:REGC[r]}" stroke="#fff" stroke-width="1"/></svg><div><b>${REG[r]} Bölgesi</b><small>${'★'.repeat(t)}${'☆'.repeat(5-t)} ${ILTN[t]}</small><small>Gelir bonusu: <b class="og">+%${(t*1.5).toLocaleString('tr-TR')}</b></small></div></div>
   ${ow?`<div class="kv"><span>Sahibi</span><b data-a="prof" data-id="${esc(ow.o)}" style="cursor:pointer"><i class="sw" style="background:${ow.col}"></i>${esc(ow.on||'Patron')}${me?' (sen)':''}</b></div>`:'<div class="kv"><span>Durum</span><b class="og">Boş, satın alınabilir</b></div>'}
   <div class="kv"><span>${REG[r]} bölgesinde senin</span><b>${regOwn(r)} / ${REGN[r]} il</b></div>
-  ${p===S.home?'<p class="hint">Burası ana şehrin. Şehir ekranındaki bütün tesislerin burada.</p>':''}
+  ${p===S.home?`<p class="hint">Burası ana şehrin. Şehir ekranındaki bütün tesislerin burada. Başka bir ile taşımak için haritada boş bir ile dokun ve "Ana şehrimi buraya taşı"ya bas. ${(S.mv||0)<1?'İlk taşıma ücretsiz.':''}</p>`:''}
   ${ow?(me?(p===S.home?'':`<button class="btn sec wide" data-a="ilsell" data-p="${p}">İli bırak (parası iade edilmez)</button>`):''):
-   CL.user?`<button class="btn ok wide" data-a="ilbuy" data-p="${p}" ${S.money<c?'disabled':''}>Satın al · ${tl(c)}</button>${S.money<c?'<p class="hint or">Paran yetmiyor.</p>':''}<p class="hint">Her yeni il bir öncekinden %18 daha pahalı.</p>`:'<button class="btn gold wide" data-a="hesap">İl almak için giriş yap</button>'}`}
+   CL.user?`${S.home?`<button class="btn blue wide" data-a="ilmove" data-p="${p}" style="margin-bottom:8px">Ana şehrimi buraya taşı · ${mvCost(p)?tl(mvCost(p)):'Ücretsiz'}</button>`:''}<button class="btn ok wide" data-a="ilbuy" data-p="${p}" ${S.money<c?'disabled':''}>Satın al · ${tl(c)}</button>${S.money<c?'<p class="hint or">Paran yetmiyor.</p>':''}<p class="hint">Her yeni il bir öncekinden %18 daha pahalı.</p>`:'<button class="btn gold wide" data-a="hesap">İl almak için giriş yap</button>'}`}
 function homeHTML(){const q=(sheet.q||'').toLocaleLowerCase('tr');const tk=p=>TRM.c[p]&&(!CL.user||TRM.c[p].o!==CL.user.uid);
   const L=IL.filter(x=>!q||x[1].toLocaleLowerCase('tr').includes(q)).sort((a,b)=>a[1].localeCompare(b[1],'tr'));
   const has=S.plots.some(p=>p.b);
@@ -2087,6 +2088,12 @@ const A={
     if(CL.user){try{await ilClaim(p)}catch(e){toast('Bu il az önce alındı, başka bir il seç','b');await trLoad(true);renderSheet();return}}
     S.home=p;S.ils=[...new Set([p,...myIls()])];save();if(CL.user)cloudPush();closeSheet();sfx('level');confetti();
     toast(S.plots.some(x=>x.b)?'Bütün tesislerin '+ILP[p][1]+' iline taşındı!':ILP[p][1]+' artık ana şehrin!','g');tvb.ok=0;render()},
+  ilmove:async t=>{const p=+t.dataset.p,old=S.home,c=mvCost(p);if(!CL.user||!old||p===old)return;if(S.money<c){toast('Paran yetmiyor','b');return}
+    if(!t.dataset.ok){t.dataset.ok=1;t.textContent='Emin misin? '+ILP[old][1]+' → '+ILP[p][1];return}t.disabled=true;await trLoad(true);
+    if(TRM.c[p]&&TRM.c[p].o!==CL.user.uid){toast('Bu il az önce alındı','b');renderSheet();return}
+    try{await ilClaim(p);const F=CL.fb.F;await F.deleteDoc(F.doc(CL.fb.db,'cities',String(old)));delete TRM.c[old]}catch(e){toast('Taşınamadı: '+(e.code||e.message),'b');renderSheet();return}
+    S.money-=c;S.mv=(S.mv||0)+1;S.home=p;S.ils=[...new Set([p,...myIls().filter(x=>x!==old)])];save();cloudPush();closeSheet();sfx('level');confetti();
+    toast('Ana şehrin ve bütün tesislerin '+ILP[p][1]+' iline taşındı','g');tvb.ok=0;render()},
   ilbuy:async t=>{const p=+t.dataset.p,c=ilCost(p);if(!CL.user||S.money<c)return;t.disabled=true;await trLoad(true);
     if(TRM.c[p]&&TRM.c[p].o!==CL.user.uid){toast('Bu il az önce başka bir oyuncu tarafından alındı','b');renderSheet();return}
     try{await ilClaim(p)}catch(e){toast('Alınamadı: '+(e.code||e.message),'b');await trLoad(true);renderSheet();return}
@@ -2182,7 +2189,7 @@ let lt=performance.now();
 setInterval(()=>{const n=performance.now();let el=Math.min(10800,(n-lt)/1000);lt=n;if(el>3){sim=true;while(el>1){step(1);el--}sim=false}step(el);update();runFx()},1000);
 setInterval(save,5000);
 setInterval(()=>{if(CL.user)cloudPush()},20000);
-const BUILD='b20';
+const BUILD='b21';
 async function verCheck(){try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&!document.getElementById('newver')){const d=document.createElement('button');d.id='newver';d.className='btn gold';d.textContent='Yeni sürüm hazır · Yenile';d.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:96px;z-index:999;box-shadow:0 6px 20px rgba(0,0,0,.4)';d.onclick=()=>location.reload();document.body.appendChild(d)}}catch(e){}}
 if(location.protocol.startsWith('http')){setTimeout(verCheck,8000);setInterval(verCheck,180000)}setInterval(()=>{if(CL.user)frLoad(true)},60000);setInterval(()=>{if(CL.user&&tab==='arkadas')frLoad(true)},20000);
 cloudInit();
