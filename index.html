@@ -1689,7 +1689,7 @@ function frSendHTML(){const f=(S.fr||[]).find(x=>x.id===sheet.id)||{};const mx=g
   <button class="btn ok wide" data-a="gsend" data-id="${esc(sheet.id)}" ${mx<1?'disabled':''}>Gönder</button>`}
 
 /* ---------- v17: profil ve ziyaretçiler ---------- */
-function topB(){const c={};S.plots.forEach(p=>{if(p.b)c[p.b.t]=(c[p.b.t]||0)+1});return Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([t,n])=>[B[t].n,n])}
+function topB(){const c={};S.plots.forEach(p=>{if(p.b)c[p.b.t]=(c[p.b.t]||0)+1});return Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([t,n])=>({n:B[t].n,c:n}))}
 const VIS={list:null,t:0};
 async function visLoad(force){if(!CL.user||!CL.fb)return;if(!force&&Date.now()-VIS.t<30000)return;VIS.t=Date.now();
   try{const F=CL.fb.F,q=await F.getDocs(F.query(F.collection(CL.fb.db,'visits'),F.where('to','==',CL.user.uid),F.limit(60)));
@@ -1703,7 +1703,7 @@ function profHTML(){const id=sheet.id,d=sheet.d,me=CL.user&&id===CL.user.uid,fr=
   ${p.b==null?`<div class="row3"><div class="mini"><small>Şirket değeri</small><b>${tl(d.w||0)}</b></div><div class="mini"><small>Seviye</small><b>${d.lv||1}</b></div><div class="mini"><small>Lig</small><b>${TIERS[d.tier||0]}</b></div></div>
   <div class="whybox" style="margin-top:12px;border-color:#b45309;background:rgba(180,83,9,.14)"><b style="color:#fbbf24">Ayrıntılar henüz gelmedi</b><p>${esc(d.n||'Bu oyuncu')} oyunun eski sürümünü açık tutuyor. Sayfayı yenileyip oyuna girdiğinde tesisleri, başarımları, satışları ve teslimatları burada görünecek.</p></div>`:`<div class="row3"><div class="mini"><small>Şirket değeri</small><b>${tl(d.w||0)}</b></div><div class="mini"><small>Tesis</small><b>${p.b!=null?fmt(p.b):'?'}</b></div><div class="mini"><small>Başarım</small><b>${p.a!=null?fmt(p.a):'?'}</b></div></div>
   <div class="row3" style="margin-top:8px"><div class="mini"><small>Satılan ürün</small><b>${p.s!=null?fmt(p.s):'?'}</b></div><div class="mini"><small>Teslimat</small><b>${p.o!=null?fmt(p.o):'?'}</b></div><div class="mini"><small>Ticaret kârı</small><b>${p.pf!=null?tl(p.pf):'?'}</b></div></div>
-  ${p.top&&p.top.length?`<h3 class="h3s">En çok sahip olduğu tesisler</h3>${p.top.map(([n,c])=>`<div class="kv"><span>${esc(n)}</span><b>${c} tane</b></div>`).join('')}`:'<p class="hint">Bu oyuncu henüz ayrıntılı profil bilgisi paylaşmadı. Oyunu güncelleyince görünecek.</p>'}`}
+  ${p.top&&p.top.length?`<h3 class="h3s">En çok sahip olduğu tesisler</h3>${p.top.map(x=>{const n=Array.isArray(x)?x[0]:x.n,c=Array.isArray(x)?x[1]:x.c;return `<div class="kv"><span>${esc(n)}</span><b>${c} tane</b></div>`}).join('')}`:'<p class="hint">Bu oyuncu henüz ayrıntılı profil bilgisi paylaşmadı. Oyunu güncelleyince görünecek.</p>'}`}
   ${me?'':`<div class="row2" style="margin-top:12px">${fr?`<button class="btn ok" data-a="frsend" data-id="${esc(id)}">Para gönder</button>`:(reqBtn(id,d.n)||'<span></span>')}<button class="btn sec" data-a="close">Kapat</button></div><p class="hint">Bu oyuncu profilini ziyaret ettiğini görebilir.</p>`}`}
 function visHTML(){if(!CL.user)return '';visLoad();const L=VIS.list;
   return `<h3 class="h3s">Profilini ziyaret edenler${L&&L.length?` <small class="hint" style="font-size:13px">${L.length} kişi</small>`:''}</h3><section class="card">${L==null?'<p class="hint">Yükleniyor…</p>':L.length?L.slice(0,20).map(v=>`<button class="frrow vrow" data-a="prof" data-id="${esc(v.from)}"><span class="frav">${esc((v.fn||'?').slice(0,1))}</span><div><b>${esc(v.fn||'Bir oyuncu')}</b><small>Seviye ${v.lv||1} · ${ago(v.t)}</small></div><span class="hint">Profil ›</span></button>`).join(''):'<p class="hint">Henüz kimse profilini ziyaret etmedi. Arkadaşlarına kodunu gönder.</p>'}<button class="btn sm sec wide" data-a="profme" style="margin-top:8px">Kendi profilimi gör</button></section>`}
@@ -2182,7 +2182,7 @@ let lt=performance.now();
 setInterval(()=>{const n=performance.now();let el=Math.min(10800,(n-lt)/1000);lt=n;if(el>3){sim=true;while(el>1){step(1);el--}sim=false}step(el);update();runFx()},1000);
 setInterval(save,5000);
 setInterval(()=>{if(CL.user)cloudPush()},20000);
-const BUILD='b19';
+const BUILD='b20';
 async function verCheck(){try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&!document.getElementById('newver')){const d=document.createElement('button');d.id='newver';d.className='btn gold';d.textContent='Yeni sürüm hazır · Yenile';d.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:96px;z-index:999;box-shadow:0 6px 20px rgba(0,0,0,.4)';d.onclick=()=>location.reload();document.body.appendChild(d)}}catch(e){}}
 if(location.protocol.startsWith('http')){setTimeout(verCheck,8000);setInterval(verCheck,180000)}setInterval(()=>{if(CL.user)frLoad(true)},60000);setInterval(()=>{if(CL.user&&tab==='arkadas')frLoad(true)},20000);
 cloudInit();
