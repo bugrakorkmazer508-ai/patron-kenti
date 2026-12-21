@@ -1686,7 +1686,7 @@ async function cloudPull(){
   try{const fb=CL.fb,F=fb.F;const snap=await F.getDoc(F.doc(fb.db,'saves',CL.user.uid));
     if(snap.exists()){const o=JSON.parse(snap.data().d);
       if(o&&o.plots&&(!S||!S.name||(o.last||0)>=(S.last||0)-5000||worth()<1e3)){
-        S=fix(o);const away=Math.min(mgrOn()?28800:10800,Math.floor((Date.now()-(S.last||Date.now()))/1000));
+        S=fix(o);const away=Math.min(mgrOn()?14400:10800,Math.floor((Date.now()-(S.last||Date.now()))/1000));
         if(away>30){const m0=S.money;sim=true;for(let k=0;k<away;k++)step(1);sim=false;toast('Sen yokken '+tl(S.money-m0)+' kazandın','g');const mr=mgrReport();if(mr)queueModal(`<div class="modal"><h3>🧑‍💼 Müdürün raporu</h3>${mr}<button class="btn" data-a="mclose">Tamam</button></div>`)}
         save();closeSheet();modalQ=[];render();toast('Hesabın yüklendi: '+S.name,'g');return}
     }
@@ -2283,13 +2283,13 @@ function skyHTML(){const f=skyF(),c=skyCost();return `<section class="card skyc"
 /* ---------- Çevrimdışı müdür ---------- */
 const MGRC=1e6;function mgrOn(){return S.mg&&S.mg.on}
 function mgrSim(dt){if(!sim||!mgrOn())return;const m=S.mg;m.k=(m.k||0)+dt;if(m.k<20)return;m.k=0;m.lg=m.lg||{o:0,s:0,c:0,v:0};
-  S.ord.forEach((o,i)=>{if(o&&o.cd==null&&o.it&&Object.entries(o.it).every(([id,q])=>(S.inv[id]||0)>=q)){for(const id in o.it)S.inv[id]-=o.it[id];const v=o.r*0.9;earn(v,'ord');addXp(o.x||0);S.st.ord++;m.lg.o++;m.lg.v+=v;m.lg.c+=o.r*0.1;S.ord[i]={cd:15}}});
-  const cap=capOf(S.cap);if(invTot()>cap*0.85){const L=IDS.filter(id=>(S.inv[id]||0)>0).sort((a,b)=>(S.inv[b]||0)-(S.inv[a]||0));let over=invTot()-cap*0.6;for(const id of L){if(over<=0)break;const q=Math.min(S.inv[id],Math.ceil(over));S.inv[id]-=q;over-=q;const v=q*sellP(id)*0.9;earn(v,'mkt');m.lg.s+=q;m.lg.v+=v;m.lg.c+=q*sellP(id)*0.1}}}
-function mgrReport(){const m=S.mg;if(!m||!m.lg||!(m.lg.o||m.lg.s))return'';const l=m.lg;m.lg=null;return `<div class="kv"><span>Müdür: ${l.o} teslimat, ${fmt(l.s)} ürün satışı</span><b>+${tl(l.v)}</b></div><div class="kv"><span>Müdürün komisyonu (%10)</span><b>${tl(l.c)}</b></div>`}
+  S.ord.forEach((o,i)=>{if(o&&o.cd==null&&o.it&&Object.entries(o.it).every(([id,q])=>(S.inv[id]||0)>=q)){for(const id in o.it)S.inv[id]-=o.it[id];if(m.lg.o>=8)return;const v=o.r*0.75;earn(v,'ord');addXp((o.x||0)*0.5);S.st.ord++;m.lg.o++;m.lg.v+=v;m.lg.c+=o.r*0.25;S.ord[i]={cd:15}}});
+  const cap=capOf(S.cap);if(invTot()>cap*0.85){const L=IDS.filter(id=>(S.inv[id]||0)>0).sort((a,b)=>(S.inv[b]||0)-(S.inv[a]||0));let over=invTot()-cap*0.6;for(const id of L){if(over<=0)break;const q=Math.min(S.inv[id],Math.ceil(over));S.inv[id]-=q;over-=q;const v=q*sellP(id)*0.75;earn(v,'mkt');m.lg.s+=q;m.lg.v+=v;m.lg.c+=q*sellP(id)*0.25}}}
+function mgrReport(){const m=S.mg;if(!m||!m.lg||!(m.lg.o||m.lg.s))return'';const l=m.lg;m.lg=null;return `<div class="kv"><span>Müdür: ${l.o} teslimat, ${fmt(l.s)} ürün satışı</span><b>+${tl(l.v)}</b></div><div class="kv"><span>Müdürün komisyonu (%25)</span><b>${tl(l.c)}</b></div>`}
 function mgrHTML(){const on=mgrOn();return `<section class="card mgc"><div class="ch"><h2>🧑‍💼 Çevrimdışı müdür</h2>${on?'<span class="tag2" style="background:#1f9e62">Görevde</span>':''}</div>
-  <p class="hint" style="margin:0 0 8px">Sen oyunda yokken hazır siparişleri teslim eder ve depo dolmak üzereyken fazla ürünü piyasaya satar. Yaptığı her işten %10 komisyon alır. Müdür varken çevrimdışı kazanç 3 saat yerine 8 saate kadar sayılır.</p>
+  <p class="hint" style="margin:0 0 8px">Sen oyunda yokken hazır siparişleri teslim eder ve depo dolmak üzereyken fazla ürünü piyasaya satar. Yaptığı her işten %25 komisyon alır ve bir seferde en fazla 8 sipariş teslim eder. Müdür varken çevrimdışı kazanç 3 saat yerine 4 saate kadar sayılır.</p>
   ${on?`<button class="btn sec wide" data-a="mgoff">Müdürü izne çıkar</button>`:`<button class="btn ok wide" data-a="mgon" ${S.money<MGRC&&!(S.mg&&S.mg.h)?'disabled':''}>${S.mg&&S.mg.h?'Müdürü göreve çağır':'Müdür işe al · '+tl(MGRC)}</button>`}</section>`}
-const UNV='2026-12-21',UNL=['🗺 İl sınıfları: kıyı, liman ve büyükşehirler şart ister, il fiyatları arttı','🛣️ Yol vergisi: illerinden geçen kamyonlar sana vergi öder','🏙 Şehir başına 60 arsa, dolunca yeni ilde yeni şehir','🏛 Gelir vergisi ve Banka\'da Vergi Dairesi','🌦 Haftalık olaylar ve mevsimler fiyatları değiştiriyor','📈 Borsa: oyuncuların şirket hisselerini al-sat','🏆 Aylık sezon: ilk 3\'e ödül ve rozet','🔨 İl ihalesi: her 2 günde 3 büyük il ihalede','📰 Kayan haber bandı','✅ Günlük görevler','🚚 Kamyon filosu: kamyon, kapasite ve hız al','🏛 Devlet ihalesi: ilk teslim eden kazanır','🏢 Şirket gökdeleni: her kat gelire +%1','🧑‍💼 Çevrimdışı müdür: sen yokken teslimat ve satış yapar','🛠 İl gelişimi: otoyol, liman, sanayi bölgesi, lojistik merkezi','📲 Ana ekrana ekle (Android ve iPhone)'];
+const UNV='2026-12-21',UNL=['🗺 İl sınıfları: kıyı, liman ve büyükşehirler şart ister, il fiyatları arttı','🛣️ Yol vergisi: illerinden geçen kamyonlar sana vergi öder','🏙 Şehir başına 60 arsa, dolunca yeni ilde yeni şehir','🏛 Gelir vergisi ve Banka\'da Vergi Dairesi','🌦 Haftalık olaylar ve mevsimler fiyatları değiştiriyor','📈 Borsa: oyuncuların şirket hisselerini al-sat','🏆 Aylık sezon: ilk 3\'e ödül ve rozet','🔨 İl ihalesi: her 2 günde 3 büyük il ihalede','📰 Kayan haber bandı','✅ Günlük görevler','🚚 Kamyon filosu: kamyon, kapasite ve hız al','🏛 Devlet ihalesi: ilk teslim eden kazanır','🏢 Şirket gökdeleni: her kat gelire +%1','🧑‍💼 Çevrimdışı müdür: sen yokken teslimat ve satış yapar (%25 komisyonla)','🛠 İl gelişimi: otoyol, liman, sanayi bölgesi, lojistik merkezi','📲 Ana ekrana ekle (Android ve iPhone)'];
 const SOON=['🔬 Ar-Ge araştırma ağacı','🚫 Geçiş yasağı: kamyonlar yasaklı ilin etrafından dolaşır','👷 İşçi, maaş ve grevler','🌋 Doğal afetler: deprem ve sel','🚆 Tren ve gemi ile sevkiyat','📦 İl depoları','📣 Reklam kampanyası','🏛 Belediye başkanlığı','🎨 Şirket rengi (kamyon ve illerde)','💬 Oyun içi sohbet ve mesajlaşma','🏅 Başarı vitrini','🌨 Hava durumu','⭐ Ürün kalitesi','🕵️ Gizli görevler','🎪 Sponsorluk','🏘 Emlak: konut, AVM ve kira geliri'];
 function updHTML(){return `<div class="pnh"><h3>📰 Güncellemeler</h3><button class="x" data-a="close" aria-label="Kapat">×</button></div>
   <h3 class="h3s">Son güncelleme · 21 Aralık 2026</h3><ul class="updl">${UNL.map(x=>`<li>${x}</li>`).join('')}</ul>
@@ -2695,11 +2695,11 @@ function load(){
   let o=null;try{o=JSON.parse(localStorage.getItem(KEY))}catch(e){}
   if(!o||!o.plots){S=fresh();render();askName();return}
   S=fix(o);
-  const away=Math.min(mgrOn()?28800:10800,Math.floor((Date.now()-S.last)/1000));
+  const away=Math.min(mgrOn()?14400:10800,Math.floor((Date.now()-S.last)/1000));
   if(away>30){
     const m0=S.money;sim=true;for(let k=0;k<away;k++)step(1);sim=false;
     const g=S.money-m0;
-    queueModal(`<div class="modal">${art('factory','#14657a',true)}<h3>Tekrar hoş geldin!</h3><p>Sen yokken ${dur(away).replace(/ \d+ sn$/,'')} geçti${away>=10800?' (en fazla 3 saat sayılır)':''}. Tesislerin çalışmaya devam etti. Lig sezonu sen yokken durur.</p><div class="kv"><span>Kazanç</span><b>${g>=0?'+':''}${tl(g)}</b></div>${mgrReport()}<button class="btn" data-a="mclose">Devam</button></div>`);
+    queueModal(`<div class="modal">${art('factory','#14657a',true)}<h3>Tekrar hoş geldin!</h3><p>Sen yokken ${dur(away).replace(/ \d+ sn$/,'')} geçti${away>=10800?(mgrOn()?' (müdürle en fazla 4 saat sayılır)':' (en fazla 3 saat sayılır)'):''}. Tesislerin çalışmaya devam etti. Lig sezonu sen yokken durur.</p><div class="kv"><span>Kazanç</span><b>${g>=0?'+':''}${tl(g)}</b></div>${mgrReport()}<button class="btn" data-a="mclose">Devam</button></div>`);
   }
   if(S.unv!==UNV){const nw=S.unv==null&&!(S.st&&S.st.earned>0);S.unv=UNV;if(!nw)queueModal(`<div class="modal unm"><h3>🎉 Yeni güncelleme</h3><p class="hint">Oyuna eklenenler:</p><ul>${UNL.map(x=>`<li>${x}</li>`).join('')}</ul><button class="btn" data-a="mclose">Oynamaya devam</button></div>`);save()}
   render();checkDaily();showModal();
@@ -2711,7 +2711,7 @@ let lt=performance.now();
 setInterval(()=>{const n=performance.now();let el=Math.min(10800,(n-lt)/1000);lt=n;if(el>3){sim=true;while(el>1){step(1);el--}sim=false}step(el);update();runFx()},1000);
 setInterval(save,5000);
 setInterval(()=>{if(CL.user)cloudPush()},20000);
-const BUILD='b51';
+const BUILD='b52';
 async function verCheck(){try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&!document.getElementById('newver')){const d=document.createElement('button');d.id='newver';d.className='btn gold';d.textContent='Yeni sürüm hazır · Yenile';d.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:96px;z-index:999;box-shadow:0 6px 20px rgba(0,0,0,.4)';d.onclick=()=>location.reload();document.body.appendChild(d)}}catch(e){}}
 if(location.protocol.startsWith('http')){setTimeout(verCheck,8000);setInterval(verCheck,180000)}setInterval(()=>{if(CL.user)frLoad(true)},60000);setInterval(()=>{if(CL.user&&tab==='arkadas')frLoad(true)},20000);
 cloudInit();
