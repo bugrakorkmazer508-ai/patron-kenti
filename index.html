@@ -484,6 +484,10 @@ nav button.on .i3{transform:translateY(-3px) scale(1.1)}
 .hqa button>div{background:var(--card)}
 .giftb span{color:#7a3d00}
 .nav-on{}
+
+.ilperk{display:flex;flex-direction:column;gap:6px;margin:8px 0}.ilperk div{display:flex;gap:8px;align-items:center;background:var(--soft);border-radius:12px;padding:7px 10px;font-weight:700;font-size:14px}.ilperk span{font-size:18px}
+.ilreq{background:var(--card2);border:2px solid var(--line);border-radius:14px;padding:8px 10px;margin:8px 0}.ilreq>b{display:block;margin-bottom:4px}.ilreq div{display:flex;gap:8px;align-items:center;font-weight:700;font-size:14px;padding:3px 0}.ilreq div span{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:13px;color:#fff;background:#e5484d;flex:none}.ilreq div.ok span{background:#1fa83c}.ilreq small{margin-left:auto;color:var(--mut);font-size:12px}
+.ilc{display:grid;grid-template-columns:1fr auto;gap:0 8px;padding:8px 10px;border-radius:12px;background:var(--card2);margin-bottom:6px;border:2px solid transparent}.ilc.ok{border-color:rgba(34,197,94,.5)}.ilc b{font:800 15px "Baloo 2"}.ilc span{grid-column:1;font-size:12.5px;color:var(--mut);font-weight:700}.ilc em{grid-row:1/3;grid-column:2;align-self:center;font-style:normal;font-weight:800;font-size:13px;color:#4ade80}
 /* logo */
 .lgw{position:relative;width:52px;height:52px;flex:none;border-radius:16px;padding:3px;background:conic-gradient(#ffcf5a 0 var(--xp,0%),rgba(255,255,255,.3) 0);cursor:pointer}
 .lgw .lgi{width:100%;height:100%;border-radius:13px;overflow:hidden;background:#fff;display:grid;place-items:center}
@@ -1829,13 +1833,28 @@ const REG=['Akdeniz','Güneydoğu Anadolu','Doğu Anadolu','Karadeniz','İç Ana
 const REGC=['#f2c48d','#e9b27a','#d8c29a','#9fd08a','#e8d79a','#b9dd8e','#a9d6a0'];
 const REGN=REG.map((_,r)=>IL.filter(x=>x[2]===r).length);
 const ILTN=['','Küçük il','Orta il','Büyük il','Metropol','Mega kent'];
-const ILBASE=[0,300e3,900e3,3e6,9e6,30e6];
+const ILBASE=[0,300e3,1.5e6,8e6,60e6,300e6];
+/* v30: il sınıfları, kıyı ve liman illeri */
+const COAST=new Set([8,53,61,28,52,55,57,37,74,67,81,54,41,34,59,39,22,17,10,16,77,35,9,48,7,33,1,31]);
+const PORT=new Set([34,35,33,41,55,61,7]);
+const ILREQ=[null,{lv:1,w:0,n:0},{lv:8,w:2e6,n:1},{lv:15,w:15e6,n:2},{lv:25,w:150e6,n:5},{lv:35,w:750e6,n:8}];
+const ILINC=[0,1.5,3.5,6,10,15];
+function ilKind(p){return PORT.has(p)?'port':COAST.has(p)?'coast':''}
+function ilReq(p){const t=ILP[p][3],b=ILREQ[t],k=ilKind(p);return{lv:Math.max(b.lv,k==='port'?20:k?10:0),w:b.w,n:Math.max(b.n,k?1:0)}}
+function ilReqList(p){const q=ilReq(p),w=worth(),n=myIls().length;const L=[];
+  if(q.lv>1)L.push([S.lv>=q.lv,`Seviye ${q.lv}`,`sen ${S.lv}`]);if(q.w)L.push([w>=q.w,`Şirket değeri ${tl(q.w)}`,`sen ${tl(w)}`]);if(q.n)L.push([n>=q.n,`En az ${q.n} ilin olsun`,`sen ${n}`]);return L}
+function ilOk(p){return ilReqList(p).every(x=>x[0])}
+function homeOk(p){return ILP[p][3]<=2&&!COAST.has(p)}
+function shipDisc(){let d=0;myIls().forEach(p=>{if(PORT.has(p))d+=0.08;else if(COAST.has(p))d+=0.04});return Math.min(0.4,d)}
+function ilPerks(p){const t=ILP[p][3],k=ilKind(p),L=[[`Gelirine +%${ILINC[t].toLocaleString('tr-TR')}`,'💰']];
+  if(k==='port')L.push(['Büyük liman: bütün sevkiyatlarında nakliye %8 ucuz','⚓']);else if(k==='coast')L.push(['Kıyı ili: bütün sevkiyatlarında nakliye %4 ucuz','🌊']);
+  if(t>=3)L.push([`Kendi pazarın: buraya sattığın mallar %${t>=5?20:t>=4?15:10} daha pahalı satılır`,'🏙']);return L}
 const TRM={c:{},t:0,ok:false,busy:false};
 function myIls(){return (S&&S.ils)||[]}
-function ilCost(p){const t=ILP[p][3],n=myIls().length;return Math.round(ILBASE[t]*1.18**Math.max(0,n-1))}
+function ilCost(p){const t=ILP[p][3],n=myIls().length,k=ilKind(p);return Math.round(ILBASE[t]*(k==='port'?2:k?1.5:1)*1.18**Math.max(0,n-1))}
 function regOwn(r){return myIls().filter(p=>ILP[p]&&ILP[p][2]===r).length}
 function regBonus(){let b=0;REG.forEach((_,r)=>{if(regOwn(r)*2>REGN[r])b+=0.10});return b}
-function ilBonus(){return myIls().reduce((a,p)=>a+(ILP[p]?ILP[p][3]*0.015:0),0)+regBonus()}
+function ilBonus(){return myIls().reduce((a,p)=>a+(ILP[p]?ILINC[ILP[p][3]]/100:0),0)+regBonus()}
 function uCol(id){let h=0;for(const ch of String(id||'x'))h=(h*31+ch.charCodeAt(0))>>>0;return `hsl(${h%360} 70% 52%)`}
 function myId(){return CL.user?CL.user.uid:'local'}
 function ilOwner(p){const c=TRM.c[p];if(c)return c;if(myIls().includes(p))return{o:myId(),on:S.name,col:uCol(myId())};return null}
@@ -1861,6 +1880,7 @@ function trSVG(){
     land+=`<path id="il${p}" class="il ${me?'me':ow?'tk':''}" d="${d}" data-a="il" data-p="${p}" style="--ic:${col}"/>`;
     const fs=[0,8.5,9.5,11,12.5,14][t];
     lab+=`<text x="${cx}" y="${cy+(ow?(p===home?34:26):4)}" font-size="${fs}" class="ilt${t>=3?' big':''}">${n}</text>`;
+    if(PORT.has(p)&&!ow)lab+=`<g transform="translate(${cx-7},${cy-22})"><circle cx="7" cy="7" r="8" fill="#0e7490" stroke="#fff" stroke-width="1.5"/><text x="7" y="11" text-anchor="middle" font-size="10">⚓</text></g>`;
     if(ow){const s=[0,.36,.42,.48,.55,.62][t]*(p===home?1.3:1);
       mk+=`<g transform="translate(${cx},${cy+8}) scale(${s})" class="ilb">${ilCluster(p,t,me,ow.col,p===home)}</g>`;
       if(p===home)mk+=`<g transform="translate(${cx+14},${cy-22})"><path d="M0 0v-18" stroke="#3a2a1a" stroke-width="1.6"/><path d="M0-18h13l-3 4 3 4H0z" fill="#e30a17"/><circle cx="5" cy="-14" r="1.8" fill="#fff"/></g>`}
@@ -1901,25 +1921,30 @@ function trStats(){const own={};Object.values(TRM.c).forEach(c=>{own[c.o]=own[c.
   return `<div class="row3"><div class="mini"><small>İllerin</small><b>${myIls().length} / 81</b></div><div class="mini"><small>Gelir bonusu</small><b class="og">+%${Math.round(ilBonus()*100)}</b></div><div class="mini"><small>Boş il</small><b>${81-Object.keys(TRM.c).length}</b></div></div>
   ${rb.length?`<div class="regs">${rb.map(x=>`<div class="kv"><span>${x.n}</span><b class="${x.o*2>x.N?'og':''}">${x.o}/${x.N} il${x.o*2>x.N?' · Bölge bonusu +%10':' · yarısını geç: +%10'}</b></div>`).join('')}</div>`:''}
   ${top.length?`<h3 class="h3s" style="margin-top:10px">En çok ili olanlar</h3>${top.map(([id,x],i)=>`<div class="kv" data-a="prof" data-id="${esc(id)}" style="cursor:pointer"><span><i class="sw" style="background:${CL.user&&id===CL.user.uid?'#ff7a2f':x.col}"></i>${i+1}. ${esc(x.n||'Patron')}${CL.user&&id===CL.user.uid?' (sen)':''}</span><b>${x.k} il</b></div>`).join('')}`:''}`}
+function ilClassHTML(){const rows=[1,2,3,4,5].map(t=>{const q=ILREQ[t],ok=S.lv>=q.lv&&worth()>=q.w&&myIls().length>=q.n;return `<div class="ilc ${ok?'ok':''}"><b>${'★'.repeat(t)} ${ILTN[t]}</b><span>${t===1?'Herkese açık':`Sv ${q.lv} · ${tl(q.w)}${q.n?` · ${q.n} il`:''}`}</span><em>+%${ILINC[t].toLocaleString('tr-TR')} gelir</em></div>`}).join('');
+  return `<section class="card"><div class="ch"><h2>İl sınıfları</h2></div><p class="hint" style="margin-top:0">Büyük iller pahalı ve şartlı. Böylece kimse oyuna girer girmez İstanbul'u kapamaz.</p>${rows}
+  <div class="ilc"><b>🌊 Kıyı ili</b><span>Sv 10 · en az 1 il · 1,5 kat fiyat</span><em>Nakliye −%4</em></div><div class="ilc"><b>⚓ Büyük liman</b><span>Sv 20 · en az 1 il · 2 kat fiyat</span><em>Nakliye −%8</em></div>
+  <p class="hint">Şu anki nakliye indirimin: <b class="og">%${Math.round(shipDisc()*100)}</b> (en fazla %40). Sahip olduğun büyük bir ile mal satarsan %10–20 daha pahalıya satarsın.</p></section>`}
 function vTurkiye(){trLoad();
-  return `<section class="card hero2" style="--h1:#c8102e;--h2:#7a0a1c">${ICN2.trmap()}<div><h2>Türkiye Haritası</h2><p class="hint">81 il, bütün oyuncular aynı haritada. Boş bir ile dokun ve satın al. Her il gelirini artırır, bir bölgenin yarısından fazlasını alırsan ek bonus kazanırsın.</p></div></section>
+  return `<section class="card hero2" style="--h1:#c8102e;--h2:#7a0a1c">${ICN2.trmap()}<div><h2>Türkiye Haritası</h2><p class="hint">81 il, bütün oyuncular aynı haritada. Küçük iller hemen alınır; kıyı illeri, limanlar ve büyükşehirler seviye ve şirket değeri ister. Bir bölgenin yarısından fazlasını alırsan ek %10 gelir kazanırsın.</p></div></section>
   <div class="trw"><div id="trin"></div><div class="zoom"><button data-a="tzin" aria-label="Yakınlaştır">+</button><button data-a="tzout" aria-label="Uzaklaştır">−</button><button data-a="tzhome" aria-label="Ana şehrime git" style="font-size:16px">🏠</button><button data-a="tzall" aria-label="Bütün Türkiye" style="font-size:15px">🗺</button></div>
    <div class="trshc" id="trshipc"></div><div class="trlg"><span><i class="sw me"></i>Senin</span><span><i class="sw tk"></i>Başkasının</span><span><i class="sw fr"></i>Boş</span></div>${CL.user?'':'<button class="btn gold sm trlogin" data-a="hesap">İl almak için giriş yap</button>'}</div>
-  <section class="card" id="trst">${trStats()}</section><p class="hint" style="text-align:center">Harita verisi © OpenStreetMap katkıda bulunanlar</p>`}
+  <section class="card" id="trst">${trStats()}</section>${ilClassHTML()}<p class="hint" style="text-align:center">Harita verisi © OpenStreetMap katkıda bulunanlar</p>`}
 function ilHTML(){const p=sheet.p,[,n,r,t]=ILP[p],ow=ilOwner(p),me=ow&&(ow.o===myId()),c=ilCost(p),hd=`<div class="pnh"><h3>${n}</h3><button class="x" data-a="close" aria-label="Kapat">×</button></div>`;
-  return hd+`<div class="ilhd"><svg viewBox="${ilBox(p)}" class="ilmini"><path d="${ILP[p][4]}" fill="${ow?ow.col:REGC[r]}" stroke="#fff" stroke-width="1"/></svg><div><b>${REG[r]} Bölgesi</b><small>${'★'.repeat(t)}${'☆'.repeat(5-t)} ${ILTN[t]}</small><small>Gelir bonusu: <b class="og">+%${(t*1.5).toLocaleString('tr-TR')}</b></small></div></div>
+  return hd+`<div class="ilhd"><svg viewBox="${ilBox(p)}" class="ilmini"><path d="${ILP[p][4]}" fill="${ow?ow.col:REGC[r]}" stroke="#fff" stroke-width="1"/></svg><div><b>${REG[r]} Bölgesi</b><small>${'★'.repeat(t)}${'☆'.repeat(5-t)} ${ILTN[t]}</small><small>${ilKind(p)==='port'?'⚓ Büyük liman':ilKind(p)?'🌊 Kıyı ili':'İç il'}</small></div></div>
+  <div class="ilperk">${ilPerks(p).map(([x,i])=>`<div><span>${i}</span>${x}</div>`).join('')}</div>
   ${ow?`<div class="kv"><span>Sahibi</span><b data-a="prof" data-id="${esc(ow.o)}" style="cursor:pointer"><i class="sw" style="background:${ow.col}"></i>${esc(ow.on||'Patron')}${me?' (sen)':''}</b></div>`:'<div class="kv"><span>Durum</span><b class="og">Boş, satın alınabilir</b></div>'}
   <div class="kv"><span>${REG[r]} bölgesinde senin</span><b>${regOwn(r)} / ${REGN[r]} il</b></div>
   ${p===S.home?`<p class="hint">Burası ana şehrin. Şehir ekranındaki bütün tesislerin burada.</p>`:''}
   ${ow?(me?(p===S.home?'':`<button class="btn sec wide" data-a="ilsell" data-p="${p}">İli bırak (parası iade edilmez)</button>`):''):
-   CL.user?`${S.home&&MOVE_ON?`<button class="btn blue wide" data-a="ilmove" data-p="${p}" style="margin-bottom:8px">Ana şehrimi buraya taşı · ${mvCost(p)?tl(mvCost(p)):'Ücretsiz'}</button>`:''}<button class="btn ok wide" data-a="ilbuy" data-p="${p}" ${S.money<c?'disabled':''}>Satın al · ${tl(c)}</button>${S.money<c?'<p class="hint or">Paran yetmiyor.</p>':''}<p class="hint">Her yeni il bir öncekinden %18 daha pahalı.</p>`:'<button class="btn gold wide" data-a="hesap">İl almak için giriş yap</button>'}`}
+   CL.user?`${S.home&&MOVE_ON?`<button class="btn blue wide" data-a="ilmove" data-p="${p}" style="margin-bottom:8px">Ana şehrimi buraya taşı · ${mvCost(p)?tl(mvCost(p)):'Ücretsiz'}</button>`:''}${ilReqList(p).length?`<div class="ilreq"><b>Alma şartları</b>${ilReqList(p).map(([ok,x,y])=>`<div class="${ok?'ok':'no'}"><span>${ok?'✓':'✗'}</span>${x}<small>${y}</small></div>`).join('')}</div>`:''}<button class="btn ok wide" data-a="ilbuy" data-p="${p}" ${S.money<c||!ilOk(p)?'disabled':''}>${ilOk(p)?'Satın al · '+tl(c):'🔒 Şartlar tamamlanınca · '+tl(c)}</button>${ilOk(p)&&S.money<c?'<p class="hint or">Paran yetmiyor.</p>':''}<p class="hint">Her yeni il bir öncekinden %18 daha pahalı. Kıyı illeri 1,5 kat, büyük limanlar 2 kat fiyatlı.</p>`:'<button class="btn gold wide" data-a="hesap">İl almak için giriş yap</button>'}`}
 function homeHTML(){const q=(sheet.q||'').toLocaleLowerCase('tr');const tk=p=>TRM.c[p]&&(!CL.user||TRM.c[p].o!==CL.user.uid);
   const L=IL.filter(x=>!q||x[1].toLocaleLowerCase('tr').includes(q)).sort((a,b)=>a[1].localeCompare(b[1],'tr'));
   const has=S.plots.some(p=>p.b);
   return `<div class="pnh"><h3>${has?'Tesislerini hangi ile taşıyalım?':'Şirketini hangi ilde kuracaksın?'}</h3></div>
   <p class="hint">Oyun artık bütün oyuncuların paylaştığı bir Türkiye haritasında. ${has?'Kurduğun her şey, tesislerin, deponu, paran ve seviyen, hiçbir şey kaybolmadan seçtiğin ile taşınacak.':'Seçtiğin il ana şehrin olacak.'} Ana şehrin ücretsiz. Bir ilin tek sahibi olur, başkasının ilini seçemezsin.${TRM.ok?'':' <b>İllerin durumu yükleniyor…</b>'}</p>
   <input type="text" id="hq" placeholder="İl ara (ör. Konya)" value="${esc(sheet.q||'')}">
-  <div class="hlist">${L.map(([p,n,r,t])=>{const x=tk(p);return `<button class="hrow ${x?'tk':''}" ${x?'disabled':''} data-a="homepick" data-p="${p}"><span class="pl8">${String(p).padStart(2,'0')}</span><span><b>${n}</b><small>${REG[r]} · ${'★'.repeat(t)}</small></span><em>${x?esc(TRM.c[p].on||'Dolu'):'Seç'}</em></button>`}).join('')}</div>`}
+  <p class="hint">Başlangıçta yalnızca küçük ve orta iç iller seçilebilir. Kıyı illeri, limanlar ve büyükşehirler sonradan, seviye ve şirket değeri şartlarını tamamlayınca alınır.</p><div class="hlist">${L.map(([p,n,r,t])=>{const x=tk(p),lk=!x&&!homeOk(p);return `<button class="hrow ${x||lk?'tk':''}" ${x||lk?'disabled':''} data-a="homepick" data-p="${p}"><span class="pl8">${String(p).padStart(2,'0')}</span><span><b>${n}</b><small>${REG[r]} · ${'★'.repeat(t)}${COAST.has(p)?' · kıyı':''}</small></span><em>${x?esc(TRM.c[p].on||'Dolu'):lk?'🔒 Sonra':'Seç'}</em></button>`}).join('')}</div>`}
 document.addEventListener('input',e=>{if(e.target.id==='hq'&&sheet&&sheet.k==='home'){sheet.q=e.target.value;const pos=e.target.selectionStart;renderSheet();const h=$('#hq');if(h){h.focus();h.setSelectionRange(pos,pos)}}});
 /* ---------- v22: Oyuncu Pazarı ---------- */
 const OM={list:null,mine:[],t:0,busy:false,f:null};const OMMAX=10;
@@ -1978,7 +2003,7 @@ document.addEventListener('input',e=>{if(e.target.id==='omq'||e.target.id==='omp
 function ilMul(p,id){const hb=Math.floor(Date.now()/3600e3);let h=(p*2654435761^hb*40503)>>>0;for(const ch of id)h=Math.imul(h^ch.charCodeAt(0),16777619)>>>0;
   const t=ILP[p][3],tier=IT[id].tier;return 0.82+(h%1000)/1000*0.45+(tier>=1?(t-1)*0.03:0)+(tier===0&&t<=2?0.05:0)}
 function ilKm(a,b){if(!a||!b||a===b)return 0;return Math.round(Math.hypot(ILP[a][5]-ILP[b][5],ILP[a][6]-ILP[b][6])*1.25)}
-function destOpt(id,p,q){const km=ilKm(S.home,p),unit=price(id)*ilMul(p,id)*0.92,gross=unit*q,fee=Math.round(gross*Math.min(0.4,km/3500)+km*q*0.02*ECO/10);
+function destOpt(id,p,q){const km=ilKm(S.home,p),t=ILP[p][3],own=myIls().includes(p)&&p!==S.home&&t>=3,unit=price(id)*ilMul(p,id)*0.92*(own?(t>=5?1.2:t>=4?1.15:1.1):1),gross=unit*q,fee=Math.round((gross*Math.min(0.4,km/3500)+km*q*0.02*ECO/10)*(1-shipDisc()));
   return{p,km,unit,gross,fee,net:gross-fee,sec:Math.round(60+km*0.5)}}
 function destList(id,q){if(!S.home)return[];const all=IL.map(x=>destOpt(id,x[0],q));const home=all.find(o=>o.p===S.home);
   const best=all.filter(o=>o.p!==S.home).sort((a,b)=>b.net-a.net).slice(0,3);return [home,...best]}
@@ -2286,7 +2311,7 @@ const A={
   frcan:async t=>{if(!CL.fb||!CL.user)return;try{const F=CL.fb.F;await F.deleteDoc(F.doc(CL.fb.db,'freq',t.dataset.id+'_'+CL.user.uid))}catch(e){}FR.out=FR.out.filter(x=>x.to!==t.dataset.id);render()},
   il:t=>openSheet({k:'il',p:+t.dataset.p}),
   tzin:()=>trZoom(1/1.4,tvb.x+tvb.w/2,tvb.y+tvb.h/2),tzout:()=>trZoom(1.4,tvb.x+tvb.w/2,tvb.y+tvb.h/2),tzhome:()=>trFocus(S.home,420),tzall:()=>trFocus(null,TRW),
-  homepick:async t=>{const p=+t.dataset.p;if(TRM.c[p]&&(!CL.user||TRM.c[p].o!==CL.user.uid)){toast('Bu il dolu','b');return}t.disabled=true;
+  homepick:async t=>{const p=+t.dataset.p;if(!homeOk(p)){toast('Bu il başlangıçta seçilemez, sonradan satın alınır','b');return}if(TRM.c[p]&&(!CL.user||TRM.c[p].o!==CL.user.uid)){toast('Bu il dolu','b');return}t.disabled=true;
     if(CL.user){try{await ilClaim(p)}catch(e){toast('Bu il az önce alındı, başka bir il seç','b');await trLoad(true);renderSheet();return}}
     S.home=p;S.ils=[...new Set([p,...myIls()])];save();if(CL.user)cloudPush();closeSheet();sfx('level');confetti();
     toast(S.plots.some(x=>x.b)?'Bütün tesislerin '+ILP[p][1]+' iline taşındı!':ILP[p][1]+' artık ana şehrin!','g');tvb.ok=0;render()},
@@ -2296,7 +2321,7 @@ const A={
     try{await ilClaim(p);const F=CL.fb.F;await F.deleteDoc(F.doc(CL.fb.db,'cities',String(old)));delete TRM.c[old]}catch(e){toast('Taşınamadı: '+(e.code||e.message),'b');renderSheet();return}
     S.money-=c;S.mv=(S.mv||0)+1;S.home=p;S.ils=[...new Set([p,...myIls().filter(x=>x!==old)])];save();cloudPush();closeSheet();sfx('level');confetti();
     toast('Ana şehrin ve bütün tesislerin '+ILP[p][1]+' iline taşındı','g');tvb.ok=0;render()},
-  ilbuy:async t=>{const p=+t.dataset.p,c=ilCost(p);if(!CL.user||S.money<c)return;t.disabled=true;await trLoad(true);
+  ilbuy:async t=>{const p=+t.dataset.p,c=ilCost(p);if(!CL.user||S.money<c)return;if(!ilOk(p)){toast('Bu ili almak için şartları tamamla','b');return}t.disabled=true;await trLoad(true);
     if(TRM.c[p]&&TRM.c[p].o!==CL.user.uid){toast('Bu il az önce başka bir oyuncu tarafından alındı','b');renderSheet();return}
     try{await ilClaim(p)}catch(e){toast('Alınamadı: '+(e.code||e.message),'b');await trLoad(true);renderSheet();return}
     S.money-=c;S.ils=[...new Set([...myIls(),p])];save();cloudPush();sfx('cash');const[x,y]=ctr(t);burst(x,y,['#e30a17','#fff','#ffc23c'],24,90);
@@ -2406,7 +2431,7 @@ let lt=performance.now();
 setInterval(()=>{const n=performance.now();let el=Math.min(10800,(n-lt)/1000);lt=n;if(el>3){sim=true;while(el>1){step(1);el--}sim=false}step(el);update();runFx()},1000);
 setInterval(save,5000);
 setInterval(()=>{if(CL.user)cloudPush()},20000);
-const BUILD='b29';
+const BUILD='b30';
 async function verCheck(){try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&!document.getElementById('newver')){const d=document.createElement('button');d.id='newver';d.className='btn gold';d.textContent='Yeni sürüm hazır · Yenile';d.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:96px;z-index:999;box-shadow:0 6px 20px rgba(0,0,0,.4)';d.onclick=()=>location.reload();document.body.appendChild(d)}}catch(e){}}
 if(location.protocol.startsWith('http')){setTimeout(verCheck,8000);setInterval(verCheck,180000)}setInterval(()=>{if(CL.user)frLoad(true)},60000);setInterval(()=>{if(CL.user&&tab==='arkadas')frLoad(true)},20000);
 cloudInit();
