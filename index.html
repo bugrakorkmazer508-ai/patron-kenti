@@ -520,6 +520,7 @@ nav button.on .i3{transform:translateY(-3px) scale(1.1)}
 .aucr{display:flex;width:100%;justify-content:space-between;align-items:center;gap:8px;padding:9px 10px;margin-top:6px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);color:var(--ink);text-align:left;font:inherit}.aucr small{display:block;color:var(--ink2);font-size:11.5px}.aucr em{font-style:normal;font-weight:800;font-size:13px;text-align:right}.aucb{margin:8px 0;padding:10px 12px;border-radius:14px;background:rgba(242,194,48,.10);border:1.5px solid rgba(242,194,48,.45)}.aucb>small{display:block;color:var(--ink2);margin-bottom:6px}
 .govr{display:flex;gap:10px;align-items:center;padding:8px;border-radius:12px;background:rgba(255,255,255,.05)}.govr small{display:block;color:var(--ink2)}.govc{border:1.5px solid rgba(242,194,48,.4)}
 .skyc{display:flex;gap:12px;align-items:center}.skyw{width:80px;flex:none;background:linear-gradient(#1b2a4a,#3b5b8a);border-radius:12px;overflow:hidden}.skyw.sm{width:62px}.skys{display:block;width:100%}.ildv{margin:10px 0;padding:10px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid var(--line)}.ildr{display:flex;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}.ildr>span{font-size:22px}.ildr>div{flex:1}.ildr small{display:block;color:var(--ink2);font-size:11.5px}.ildr b small{display:inline;color:#f2c230}.ildr em{font-style:normal;color:#41e08a;font-weight:800}
+.updl{list-style:none;padding:0;margin:4px 0 12px}.updl li{padding:7px 2px;border-bottom:1px solid var(--line);font-size:14px}.updl.soon li{color:var(--ink2)}
 .unm ul{text-align:left;margin:6px 0 12px;padding-left:4px;list-style:none;max-height:52vh;overflow:auto}.unm li{padding:5px 0;border-bottom:1px solid var(--line);font-size:14px}
 .fltr{display:flex;flex-wrap:wrap;gap:2px;margin:2px 0 8px}.fltr i{font-style:normal;font-size:18px;opacity:.35;filter:grayscale(1)}.fltr i.on{opacity:1;filter:none}.flr{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--line)}.flr>div{flex:1}.flr small{display:block;color:var(--ink2);font-size:11.5px}.flr em{font-style:normal;color:#41e08a;font-weight:800;font-size:13px}
 .dqr{display:flex;align-items:center;gap:10px;padding:8px 4px;border-bottom:1px solid var(--line)}.dqr>div{flex:1}.dqr small{display:block;color:var(--ink2);font-size:11.5px}.dqr em{font-style:normal;color:#41e08a;font-weight:800;font-size:13px}.dqr.got b{text-decoration:line-through;opacity:.7}.dqr.all{border:0}.dqb{height:7px;border-radius:5px;background:rgba(255,255,255,.08);margin:4px 0 2px;overflow:hidden}.dqb i{display:block;height:100%;background:linear-gradient(90deg,#f2c230,#41e08a)}
@@ -2289,6 +2290,10 @@ function mgrHTML(){const on=mgrOn();return `<section class="card mgc"><div class
   <p class="hint" style="margin:0 0 8px">Sen oyunda yokken hazır siparişleri teslim eder ve depo dolmak üzereyken fazla ürünü piyasaya satar. Yaptığı her işten %10 komisyon alır. Müdür varken çevrimdışı kazanç 3 saat yerine 8 saate kadar sayılır.</p>
   ${on?`<button class="btn sec wide" data-a="mgoff">Müdürü izne çıkar</button>`:`<button class="btn ok wide" data-a="mgon" ${S.money<MGRC&&!(S.mg&&S.mg.h)?'disabled':''}>${S.mg&&S.mg.h?'Müdürü göreve çağır':'Müdür işe al · '+tl(MGRC)}</button>`}</section>`}
 const UNV='2026-12-21',UNL=['🗺 İl sınıfları: kıyı, liman ve büyükşehirler şart ister, il fiyatları arttı','🛣️ Yol vergisi: illerinden geçen kamyonlar sana vergi öder','🏙 Şehir başına 60 arsa, dolunca yeni ilde yeni şehir','🏛 Gelir vergisi ve Banka\'da Vergi Dairesi','🌦 Haftalık olaylar ve mevsimler fiyatları değiştiriyor','📈 Borsa: oyuncuların şirket hisselerini al-sat','🏆 Aylık sezon: ilk 3\'e ödül ve rozet','🔨 İl ihalesi: her 2 günde 3 büyük il ihalede','📰 Kayan haber bandı','✅ Günlük görevler','🚚 Kamyon filosu: kamyon, kapasite ve hız al','🏛 Devlet ihalesi: ilk teslim eden kazanır','🏢 Şirket gökdeleni: her kat gelire +%1','🧑‍💼 Çevrimdışı müdür: sen yokken teslimat ve satış yapar','🛠 İl gelişimi: otoyol, liman, sanayi bölgesi, lojistik merkezi','📲 Ana ekrana ekle (Android ve iPhone)'];
+const SOON=['🔬 Ar-Ge araştırma ağacı','🚫 Geçiş yasağı: kamyonlar yasaklı ilin etrafından dolaşır','👷 İşçi, maaş ve grevler','🌋 Doğal afetler: deprem ve sel','🚆 Tren ve gemi ile sevkiyat','📦 İl depoları','📣 Reklam kampanyası','🏛 Belediye başkanlığı','🎨 Şirket rengi (kamyon ve illerde)','💬 Oyun içi sohbet ve mesajlaşma','🏅 Başarı vitrini','🌨 Hava durumu','⭐ Ürün kalitesi','🕵️ Gizli görevler','🎪 Sponsorluk','🏘 Emlak: konut, AVM ve kira geliri'];
+function updHTML(){return `<div class="pnh"><h3>📰 Güncellemeler</h3><button class="x" data-a="close" aria-label="Kapat">×</button></div>
+  <h3 class="h3s">Son güncelleme · 21 Aralık 2026</h3><ul class="updl">${UNL.map(x=>`<li>${x}</li>`).join('')}</ul>
+  <h3 class="h3s">Yakında gelecekler</h3><ul class="updl soon">${SOON.map(x=>`<li>${x}</li>`).join('')}</ul>`}
 function vSiparis(){
   return `${flHTML()}${mgrHTML()}${govHTML()}<h2>Teslimat siparişleri</h2><p class="sub">Kamyon teslim edene kadar o sipariş yeri dolu kalır, para teslimatta gelir. Firmalar ürün ister, sen kamyonla teslim edersin. Ödül pazar fiyatının yaklaşık iki katı.</p>
   <div id="ords">${S.ord.map((o,i)=>o.cd!=null?(o.sh&&Date.now()<o.sh?`<div class="card empty-ord trn" id="o${i}">${ICN.truck()}<span><b>${esc(o.c)}</b> siparişi yolda · ${ILP[o.to]?ILP[o.to][1]:''}<small>Teslimatta +${tl(o.r)} · kalan <b id="ot${i}" data-sh="${o.sh}"></b></small></span></div>`:`<div class="card empty-ord" id="o${i}">Yeni sipariş geliyor… <b id="ot${i}"></b></div>`):
@@ -2308,7 +2313,7 @@ function vSirket(){
   return `<h2>${esc(S.name)}</h2>
   <div class="card"><div class="ch"><h2>Şirket logosu</h2></div><div class="lgset"><div class="lgi">${myLogo()}</div><div style="flex:1"><p class="hint" style="margin:0 0 8px">Kendi logonu yükle ya da aşağıdan hazır bir logo seç. Logon başlıkta ve profilinde görünür.</p><label class="btn ok" style="display:inline-flex;align-items:center;cursor:pointer">Logo yükle<input type="file" id="lgfile" accept="image/*" hidden></label>${S.logo?' <button class="btn sec sm" data-a="lgdel">Kaldır</button>':''}</div></div>
    <div class="lgp">${LGP.map((x,k)=>`<button class="${S.logo==='p:'+k?'on':''}" data-a="lgpick" data-v="${k}" aria-label="Hazır logo ${k+1}">${logoSVG(k)}</button>`).join('')}</div></div>
-  ${a2hsCard(1)}<div class="card"><div class="ch"><h2>Görünüm</h2></div><div class="thsel"><button class="${S.th!=='light'?'on':''}" data-a="thset" data-v="dark">🌙 Koyu</button><button class="${S.th==='light'?'on':''}" data-a="thset" data-v="light">☀️ Açık</button></div></div>
+  <button class="btn blue wide" data-a="updopen" style="margin:0 0 12px">📰 Güncellemeler ve yakında gelecekler</button>${a2hsCard(1)}<div class="card"><div class="ch"><h2>Görünüm</h2></div><div class="thsel"><button class="${S.th!=='light'?'on':''}" data-a="thset" data-v="dark">🌙 Koyu</button><button class="${S.th==='light'?'on':''}" data-a="thset" data-v="light">☀️ Açık</button></div></div>
   <div class="card acct"><div class="ch"><h2>Hesap ve bulut kaydı</h2></div><p class="hint" id="cloudst"></p>${CL.user?`<div class="kv"><span>Hesap</span><b>${esc(CL.user.email||CL.user.displayName||'')}</b></div><div class="row2"><button class="btn blue" data-a="csave">Şimdi kaydet</button><button class="btn sec" data-a="logout">Çıkış yap</button></div>`:`<button class="btn gold wide" data-a="hesap">Giriş yap veya kayıt ol</button>`}</div>
   <div class="stats"><div><small>Şirket değeri</small><b id="cw"></b></div><div><small>Toplam kazanç</small><b id="ce"></b></div><div><small>Satılan ürün</small><b id="cs"></b></div><div><small>Teslim edilen sipariş</small><b id="co"></b></div><div><small>En iyi lig sırası</small><b>${S.st.seasons?S.st.best+'.':'—'}</b></div><div><small>Oyun süresi</small><b id="ct"></b></div></div>
   <div class="card"><b class="bal" style="font-size:20px">Görevler</b><div id="tlist"></div></div>
@@ -2415,6 +2420,7 @@ function renderSheet(){
   if(sheet.k==='hesap'){pn.innerHTML=hesapHTML();return}
   if(sheet.k==='omnew'){pn.innerHTML=omNewHTML();setTimeout(omSync,0);return}
   if(sheet.k==='il'){pn.innerHTML=ilHTML();return}
+  if(sheet.k==='upd'){pn.innerHTML=updHTML();return}
   if(sheet.k==='home'){pn.innerHTML=homeHTML();return}
   if(sheet.k==='prof'){pn.innerHTML=profHTML();return}
   if(sheet.k==='frsend'){pn.innerHTML=frSendHTML();return}
@@ -2578,6 +2584,7 @@ const A={
     try{await ilClaim(p);const F=CL.fb.F;await F.deleteDoc(F.doc(CL.fb.db,'cities',String(old)));delete TRM.c[old]}catch(e){toast('Taşınamadı: '+(e.code||e.message),'b');renderSheet();return}
     S.money-=c;S.mv=(S.mv||0)+1;S.home=p;S.ils=[...new Set([p,...myIls().filter(x=>x!==old)])];save();cloudPush();closeSheet();sfx('level');confetti();
     toast('Ana şehrin ve bütün tesislerin '+ILP[p][1]+' iline taşındı','g');tvb.ok=0;render()},
+  updopen:t=>openSheet({k:'upd'}),
   skyup:t=>{const c=skyCost();if(S.money<c||skyF()>=SKYMAX)return;S.money-=c;S.sky=skyF()+1;sfx('build');burst(...ctr(t),['#ffd76a','#8fb3ff','#fff'],14,60);toast('Gökdelenin '+S.sky+' kat oldu: gelirin +%'+S.sky,'g');if(S.sky%10===0)newsPost('🏙 '+S.name+' gökdelenini '+S.sky+' kata çıkardı');render()},
   mgon:t=>{S.mg=S.mg||{};if(!S.mg.h){if(S.money<MGRC)return;S.money-=MGRC;S.mg.h=1}S.mg.on=1;sfx('cash');toast('Müdür göreve başladı','g');render()},
   mgoff:t=>{if(S.mg)S.mg.on=0;render()},
@@ -2704,7 +2711,7 @@ let lt=performance.now();
 setInterval(()=>{const n=performance.now();let el=Math.min(10800,(n-lt)/1000);lt=n;if(el>3){sim=true;while(el>1){step(1);el--}sim=false}step(el);update();runFx()},1000);
 setInterval(save,5000);
 setInterval(()=>{if(CL.user)cloudPush()},20000);
-const BUILD='b49';
+const BUILD='b50';
 async function verCheck(){try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&!document.getElementById('newver')){const d=document.createElement('button');d.id='newver';d.className='btn gold';d.textContent='Yeni sürüm hazır · Yenile';d.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:96px;z-index:999;box-shadow:0 6px 20px rgba(0,0,0,.4)';d.onclick=()=>location.reload();document.body.appendChild(d)}}catch(e){}}
 if(location.protocol.startsWith('http')){setTimeout(verCheck,8000);setInterval(verCheck,180000)}setInterval(()=>{if(CL.user)frLoad(true)},60000);setInterval(()=>{if(CL.user&&tab==='arkadas')frLoad(true)},20000);
 cloudInit();
