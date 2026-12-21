@@ -1868,11 +1868,11 @@ const REG=['Akdeniz','Güneydoğu Anadolu','Doğu Anadolu','Karadeniz','İç Ana
 const REGC=['#f2c48d','#e9b27a','#d8c29a','#9fd08a','#e8d79a','#b9dd8e','#a9d6a0'];
 const REGN=REG.map((_,r)=>IL.filter(x=>x[2]===r).length);
 const ILTN=['','Küçük il','Orta il','Büyük il','Metropol','Mega kent'];
-const ILBASE=[0,1e6,5e6,25e6,200e6,1e9];
+const ILBASE=[0,40e6,120e6,400e6,2e9,8e9];
 /* v30: il sınıfları, kıyı ve liman illeri */
 const COAST=new Set([8,53,61,28,52,55,57,37,74,67,81,54,41,34,59,39,22,17,10,16,77,35,9,48,7,33,1,31]);
 const PORT=new Set([34,35,33,41,55,61,7,31,10,17,67,59]);
-const ILREQ=[null,{lv:1,w:0,n:0},{lv:8,w:2e6,n:2},{lv:15,w:15e6,n:3},{lv:25,w:150e6,n:5},{lv:35,w:750e6,n:8}];
+const ILREQ=[null,{lv:1,w:0,n:0},{lv:8,w:100e6,n:2},{lv:15,w:400e6,n:3},{lv:25,w:2e9,n:5},{lv:35,w:8e9,n:8}];
 const ILINC=[0,1.5,3.5,6,10,15];
 function ilKind(p){return PORT.has(p)?'port':COAST.has(p)?'coast':''}
 function ilReq(p){const t=ILP[p][3],b=ILREQ[t],k=ilKind(p);return{lv:Math.max(b.lv,k==='port'?20:k?10:0),w:b.w,n:Math.max(b.n,k==='port'?3:k?2:0)}}
@@ -2469,7 +2469,7 @@ let lt=performance.now();
 setInterval(()=>{const n=performance.now();let el=Math.min(10800,(n-lt)/1000);lt=n;if(el>3){sim=true;while(el>1){step(1);el--}sim=false}step(el);update();runFx()},1000);
 setInterval(save,5000);
 setInterval(()=>{if(CL.user)cloudPush()},20000);
-const BUILD='b35';
+const BUILD='b36';
 async function verCheck(){try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&!document.getElementById('newver')){const d=document.createElement('button');d.id='newver';d.className='btn gold';d.textContent='Yeni sürüm hazır · Yenile';d.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:96px;z-index:999;box-shadow:0 6px 20px rgba(0,0,0,.4)';d.onclick=()=>location.reload();document.body.appendChild(d)}}catch(e){}}
 if(location.protocol.startsWith('http')){setTimeout(verCheck,8000);setInterval(verCheck,180000)}setInterval(()=>{if(CL.user)frLoad(true)},60000);setInterval(()=>{if(CL.user&&tab==='arkadas')frLoad(true)},20000);
 cloudInit();
