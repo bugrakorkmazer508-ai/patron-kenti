@@ -2593,7 +2593,7 @@ const A={
   govgo:async t=>{const j=govJob();if(!CL.user||!CL.fb||(S.inv[j.id]||0)<j.q)return;t.disabled=true;const F=CL.fb.F;
     try{await govLoad(true);if(GOV.w){toast('Başka bir oyuncu daha hızlıydı','b');return}await F.setDoc(F.doc(CL.fb.db,'gov',String(j.r)),{u:CL.user.uid,n:String(S.name).slice(0,24),t:Date.now()});
       S.inv[j.id]-=j.q;earn(j.rw,'ord');S.st.ord++;GOV.w={u:CL.user.uid,n:S.name};sfx('cash');confetti();toast('🏛 Devlet ihalesini kazandın: +'+tl(j.rw),'g');newsPost('🏛 '+S.name+' devlet ihalesini kazandı ('+fmt(j.q)+' '+IT[j.id].n+')');save();render()}
-    catch(e){console.warn(e);GOV.t=0;await govLoad(true);toast('Başka bir oyuncu daha hızlıydı','b');render()}},
+    catch(e){console.warn(e);GOV.t=0;await govLoad(true);toast(GOV.w&&GOV.w.u!==CL.user.uid?'Başka bir oyuncu daha hızlıydı':'Teslim edilemedi: sunucu izin vermedi ('+(e.code||e.message)+')','b');render()}},
   flb:t=>{const k=t.dataset.v,c=flCost[k]();if(S.money<c)return;const f=flt();if(k==='c'&&f.c>=8||k==='s'&&f.s>=5)return;S.money-=c;f[k]++;sfx('cash');toast(k==='n'?'Yeni kamyon filona katıldı':'Filo yükseltildi','g');render()},
   dqc:t=>{const q=S.dq&&S.dq.q[+t.dataset.i];if(!q||q.ok||dqProg(q)<q.n)return;q.ok=1;S.gems+=8;sfx('cash');burst(...ctr(t),['#7fd3ff','#fff'],12,50);toast('Görev tamam: +8 elmas','g');render()},
   dqa:t=>{const D=S.dq;if(!D||D.all||!D.q.every(q=>q.ok))return;D.all=1;const c=Math.max(5e4,Math.round(S.ema*600));S.gems+=20;S.money+=c;sfx('cash');confetti&&confetti();toast('Günün bütün görevleri bitti: +20 elmas, +'+tl(c),'g');render()},
@@ -2711,7 +2711,7 @@ let lt=performance.now();
 setInterval(()=>{const n=performance.now();let el=Math.min(10800,(n-lt)/1000);lt=n;if(el>3){sim=true;while(el>1){step(1);el--}sim=false}step(el);update();runFx()},1000);
 setInterval(save,5000);
 setInterval(()=>{if(CL.user)cloudPush()},20000);
-const BUILD='b50';
+const BUILD='b51';
 async function verCheck(){try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&!document.getElementById('newver')){const d=document.createElement('button');d.id='newver';d.className='btn gold';d.textContent='Yeni sürüm hazır · Yenile';d.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:96px;z-index:999;box-shadow:0 6px 20px rgba(0,0,0,.4)';d.onclick=()=>location.reload();document.body.appendChild(d)}}catch(e){}}
 if(location.protocol.startsWith('http')){setTimeout(verCheck,8000);setInterval(verCheck,180000)}setInterval(()=>{if(CL.user)frLoad(true)},60000);setInterval(()=>{if(CL.user&&tab==='arkadas')frLoad(true)},20000);
 cloudInit();
