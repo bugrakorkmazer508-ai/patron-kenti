@@ -500,6 +500,15 @@ nav button.on .i3{transform:translateY(-3px) scale(1.1)}
 
 .a2hs{display:flex;align-items:center;gap:10px;position:relative;padding:10px 12px}.a2hs img{width:46px;height:46px;border-radius:12px;flex:none}.a2hs>div{flex:1;line-height:1.2}.a2hs b{font:800 16px "Baloo 2";display:block}.a2hs small{color:var(--mut);font-weight:700;font-size:12.5px}.a2x{position:absolute;top:2px;right:6px;color:var(--mut);font-size:18px;width:24px;height:24px}
 .a2st{margin:4px 0 10px;padding-left:22px;display:flex;flex-direction:column;gap:10px;font-size:16px}.a2st small{color:var(--mut)}.a2i{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:8px;background:var(--soft);margin-left:4px;font-size:15px}
+
+.pzseg{display:flex;gap:4px;background:var(--card);border-radius:16px;padding:4px;margin-bottom:12px}
+.pzseg button{flex:1;padding:9px 4px;border-radius:12px;font:800 14px "Baloo 2";color:var(--mut);display:flex;align-items:center;justify-content:center;gap:5px}
+.pzseg button.on{background:#e8463a;color:#fff;box-shadow:0 2px 0 #9b2219}
+.pzseg em{font-style:normal;background:#ffcf5a;color:#7a3d00;font:900 11px Nunito;border-radius:9px;padding:0 6px}
+.pzwh{display:flex;align-items:center;gap:10px;width:100%;background:linear-gradient(90deg,#ea580c,#9a3412);color:#fff;border-radius:16px;padding:6px 14px;margin-bottom:12px;text-align:left}.pzwh .i3{width:40px;height:36px;flex:none}.pzwh b{flex:1;font:800 15px "Baloo 2"}.pzwh span{font:800 22px "Baloo 2"}
+.omc{display:flex;align-items:center;gap:10px;padding:8px 2px;border-bottom:1px dashed var(--line)}.omc:last-of-type{border:0}.omc>.ic,.omc>span:first-child{flex:none}
+.omc .on{flex:1;min-width:0;line-height:1.2}.omc .on b{display:block;font-size:15px}.omc .on b span{font-size:11.5px;font-weight:800;margin-left:4px}.omc .on small{display:block;color:var(--mut);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.omc .btn{flex:none;min-height:36px;padding:6px 10px}
 /* logo */
 .lgw{position:relative;width:52px;height:52px;flex:none;border-radius:16px;padding:3px;background:conic-gradient(#ffcf5a 0 var(--xp,0%),rgba(255,255,255,.3) 0);cursor:pointer}
 .lgw .lgi{width:100%;height:100%;border-radius:13px;overflow:hidden;background:#fff;display:grid;place-items:center}
@@ -1676,7 +1685,10 @@ function vPazar(){
   const un=new Set(unlockedItems());
   const F=[['all','Hepsi'],['have','Elimdekiler'],['0','Hammadde'],['1','Yarı mamul'],['2','Ürün']];
   const list=IDS.filter(id=>mf==='all'||(mf==='have'?(S.inv[id]||0)>0:IT[id].tier==+mf));
-  return `<button class="ban wide2" style="--b1:#ea580c;--b2:#9a3412;height:78px;width:100%;margin-bottom:12px" data-a="go" data-v="ticaret">${ICN.truck()}<b>Şehir toptancılarından daha ucuza al →</b></button>${pzPlayers()}<h2>Toptan pazar</h2><p class="sub">Fiyatlar her an değişir. Pazara satış %20 düşük, alış %20 yüksek fiyattan yapılır.</p>
+  const oth=CL.user&&OM.list?OM.list.filter(x=>x.s!==CL.user.uid).length:0,mn=OM.mine?OM.mine.filter(x=>x.st==='o').length:0;if(CL.user)omLoad();
+  const seg=`<div class="pzseg"><button class="${pzTab==='t'?'on':''}" data-a="pzt" data-v="t">Toptan pazar</button><button class="${pzTab==='o'?'on':''}" data-a="pzt" data-v="o">Oyuncular${oth?`<em>${oth}</em>`:''}</button><button class="${pzTab==='m'?'on':''}" data-a="pzt" data-v="m">İlanlarım${mn?`<em>${mn}</em>`:''}</button></div>`;
+  if(pzTab!=='t')return seg+pzPlayers(pzTab);
+  return `${seg}<button class="pzwh" data-a="go" data-v="ticaret">${ICN.truck()}<b>Şehir toptancılarından daha ucuza al</b><span>›</span></button><h2>Toptan pazar</h2><p class="sub">Fiyatlar her an değişir. Pazara satış %20 düşük, alış %20 yüksek fiyattan yapılır.</p>
   <div class="filters">${F.map(([k,n])=>`<button class="${mf===k?'on':''}" data-a="mf" data-v="${k}">${n}</button>`).join('')}</div>
   ${list.map(id=>`<div class="mrow">${ic(id)}<div class="mn"><b>${IT[id].n}</b>${un.has(id)?'':'<small>Henüz üretilemiyor</small><br>'}<small>Elinde <span id="q-${id}"></span> · Satış <span id="sp-${id}"></span></small></div><svg viewBox="0 0 100 30" preserveAspectRatio="none" id="sk-${id}"></svg><div class="mp"><b id="p-${id}"></b><small id="c-${id}"></small></div><div class="mb"><button class="btn sm sec" data-a="qty" data-act="sell" data-id="${id}" id="s1-${id}">Sat</button><button class="btn sm" data-a="sell" data-id="${id}" data-q="all" id="s2-${id}">Tümü</button><button class="btn sm ok" data-a="qty" data-act="buy" data-id="${id}" id="b1-${id}">Al</button></div></div>`).join('')}
   ${list.length?'':'<div class="empty-ord">Burada gösterilecek ürün yok.</div>'}`;
@@ -1982,15 +1994,14 @@ async function omLoad(force){if(!CL.user||OM.busy)return;const fb=CL.fb||await n
 setInterval(()=>{if(CL.user)omLoad(tab==='opazar')},45000);
 function omRow(x,mine){const mp=price(x.id),pc=Math.round((x.p/mp-1)*100),me=CL.user&&x.s===CL.user.uid;
   const st={o:'Satışta',s:'Satıldı, para geliyor',d:'Satıldı ✓',c:'İptal edildi'}[x.st]||'';
-  return `<div class="trow omr">${ic(x.id)}<div class="tn"><b>${fmt(x.q)} ${IT[x.id].n}</b><small>${mine?st+(x.bn?' · Alan: '+esc(x.bn):''):`<span class="lnk2" data-a="omf" data-id="${esc(x.s)}" data-n="${esc(x.sn||'Patron')}">${esc(x.sn||'Patron')}</span>`}${x.to?(mine?' · Özel: '+esc(x.tn||''):' · <span class="og">Sana özel</span>'):''}</small></div>
-   <div class="tp"><b>${tlp(x.p)}</b><small class="${pc<=0?'og':'or'}">Piyasadan %${Math.abs(pc)} ${pc<=0?'ucuz':'pahalı'}</small><small>Toplam ${tl(x.p*x.q)}</small></div>
-   <div class="tb">${mine?(x.st==='o'?`<button class="btn sm sec" data-a="omcan" data-k="${x.k}">Geri çek</button>`:''):me?'<small class="hint">Senin</small>':`<button class="btn sm ok" data-a="ombuy" data-k="${x.k}">Satın al</button>`}</div></div>`}
-function pzPlayers(){if(!CL.user)return `<section class="card pzp"><div class="ch"><h2>Oyuncuların satışları</h2></div><p class="hint">Diğer oyuncuların sattıklarını görmek ve onlara satmak için giriş yap.</p><button class="btn gold sm" data-a="hesap">Giriş yap</button></section>`;
+  return `<div class="omc">${ic(x.id)}<div class="on"><b>${fmt(x.q)} ${IT[x.id].n} <span class="${pc<=0?'og':'or'}">%${Math.abs(pc)} ${pc<=0?'ucuz':'pahalı'}</span></b><small>${mine?st+(x.bn?' · Alan: '+esc(x.bn):''):`<span class="lnk2" data-a="omf" data-id="${esc(x.s)}" data-n="${esc(x.sn||'Patron')}">${esc(x.sn||'Patron')}</span>`}${x.to?(mine?' · Özel: '+esc(x.tn||''):' · <span class="og">Sana özel</span>'):''} · birim ${tlp(x.p)}</small></div>
+   ${mine?(x.st==='o'?`<button class="btn sm sec" data-a="omcan" data-k="${x.k}">Geri çek</button>`:''):me?'<small class="hint">Senin</small>':`<button class="btn sm ok" data-a="ombuy" data-k="${x.k}">${tl(x.p*x.q)}</button>`}</div>`}
+let pzTab='t';
+function pzPlayers(m){if(!CL.user)return `<section class="card pzp"><div class="ch"><h2>Oyuncuların satışları</h2></div><p class="hint">Diğer oyuncuların sattıklarını görmek ve onlara satmak için giriş yap.</p><button class="btn gold sm" data-a="hesap">Giriş yap</button></section>`;
   omLoad();const L=OM.list,mine=OM.mine.filter(x=>x.st==='o');
-  return `<section class="card pzp"><div class="ch"><h2>Oyuncuların satışları</h2><button class="btn sm sec" data-a="omref">Yenile</button></div>
-   <p class="hint">Gerçek oyuncuların sattığı mallar. Sen de bir ürünün yanındaki <b>Sat</b>'a basıp "Oyunculara sat"ı seçerek buraya koyabilirsin.</p>
-   ${L==null?'<p class="hint">Yükleniyor…</p>':L.filter(x=>x.s!==CL.user.uid).length?L.filter(x=>x.s!==CL.user.uid).slice(0,30).map(x=>omRow(x,false)).join(''):'<p class="hint">Şu an başka oyuncudan satış yok.</p>'}
-   ${mine.length?`<h3 class="h3s" style="margin-top:10px">Senin satıştakilerin</h3>${mine.map(x=>omRow(x,true)).join('')}`:''}
+  return `<section class="card pzp"><div class="ch"><h2>${m==='m'?'Senin ilanların':'Oyuncuların satışları'}</h2><button class="btn sm sec" data-a="omref">Yenile</button></div>
+   ${m==='m'?(mine.length?mine.map(x=>omRow(x,true)).join(''):'<p class="hint">Satışta ilanın yok. Toptan pazarda bir ürünün yanındaki <b>Sat</b>\'a basıp "Oyunculara sat"ı seç.</p>'):
+   L==null?'<p class="hint">Yükleniyor…</p>':L.filter(x=>x.s!==CL.user.uid).length?L.filter(x=>x.s!==CL.user.uid).slice(0,40).map(x=>omRow(x,false)).join(''):'<p class="hint">Şu an başka oyuncudan satış yok.</p>'}
    ${OM.err?`<p class="hint or">Oyuncu pazarına bağlanılamadı (${esc(OM.err)}).</p>`:''}</section>`}
 async function omPut(id,q,p,to,tn0,t){const[lo,hi]=omLim(id);p=Math.round(p*10)/10;
   if(q<1||q>(S.inv[id]||0)){toast('Miktar geçersiz','b');return}if(p<lo||p>hi){toast('Fiyat '+tlp(lo)+' ile '+tlp(hi)+' arasında olmalı','b');return}
@@ -2297,6 +2308,7 @@ const A={
   qstep:t=>{const el=$('#qin');if(el){el.value=Math.max(1,(Math.floor(+el.value)||0)+ +t.dataset.v);qSync();const f=qInfo(sheet.d);if(f&&+el.value>f.mx){el.value=f.mx;qSync()}}},
   a2hs:async()=>{if(BIP){BIP.prompt();try{await BIP.userChoice}catch(e){}BIP=null;render();return}openSheet({k:'a2hs'})},
   a2hsx:()=>{S.a2hsX=1;save();render()},
+  pzt:t=>{pzTab=t.dataset.v;render();scrollTo(0,0)},
   lgpick:t=>{S.logo='p:'+t.dataset.v;save();if(CL.user)CL.dirty=true;render();update();toast('Logo seçildi','g')},
   lgdel:t=>{delete S.logo;save();if(CL.user)CL.dirty=true;render();update()},
   thset:t=>{S.th=t.dataset.v;save();applyTh();render()},
@@ -2457,7 +2469,7 @@ let lt=performance.now();
 setInterval(()=>{const n=performance.now();let el=Math.min(10800,(n-lt)/1000);lt=n;if(el>3){sim=true;while(el>1){step(1);el--}sim=false}step(el);update();runFx()},1000);
 setInterval(save,5000);
 setInterval(()=>{if(CL.user)cloudPush()},20000);
-const BUILD='b33';
+const BUILD='b34';
 async function verCheck(){try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&!document.getElementById('newver')){const d=document.createElement('button');d.id='newver';d.className='btn gold';d.textContent='Yeni sürüm hazır · Yenile';d.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:96px;z-index:999;box-shadow:0 6px 20px rgba(0,0,0,.4)';d.onclick=()=>location.reload();document.body.appendChild(d)}}catch(e){}}
 if(location.protocol.startsWith('http')){setTimeout(verCheck,8000);setInterval(verCheck,180000)}setInterval(()=>{if(CL.user)frLoad(true)},60000);setInterval(()=>{if(CL.user&&tab==='arkadas')frLoad(true)},20000);
 cloudInit();
