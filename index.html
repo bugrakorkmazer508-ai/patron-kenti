@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Patron Kenti</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#c42f25">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Patron Kenti">
 <meta name="claude:search" content="Patron Kenti, tarayıcıda oynanan Türkçe bir iş kurma ve ticaret (tycoon) oyunu; yakınlaştırılabilir izometrik ve animasyonlu bir şehir haritası, yürüyen insanlar, arabalar, uçan paralar, ses efektleri ve bonus sandıklar içerir. Arsa alıp tarla, maden, fabrika ve dükkan kuruyor, hammaddeyi işleyip ürün satıyor, teslimat siparişlerini tamamlıyor ve yapay zekâ rakiplere karşı sezonluk ligde yarışıyorsun. Renkli çizimli şehir arsaları, dalgalanan pazar fiyatları ve görevler var; ilerleme tarayıcıda saklanır.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -489,6 +497,9 @@ nav button.on .i3{transform:translateY(-3px) scale(1.1)}
 .ilreq{background:var(--card2);border:2px solid var(--line);border-radius:14px;padding:8px 10px;margin:8px 0}.ilreq>b{display:block;margin-bottom:4px}.ilreq div{display:flex;gap:8px;align-items:center;font-weight:700;font-size:14px;padding:3px 0}.ilreq div span{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:13px;color:#fff;background:#e5484d;flex:none}.ilreq div.ok span{background:#1fa83c}.ilreq small{margin-left:auto;color:var(--mut);font-size:12px}
 .ilc{display:grid;grid-template-columns:1fr auto;gap:0 8px;padding:8px 10px;border-radius:12px;background:var(--card2);margin-bottom:6px;border:2px solid transparent}.ilc.ok{border-color:rgba(34,197,94,.5)}.ilc b{font:800 15px "Baloo 2"}.ilc span{grid-column:1;font-size:12.5px;color:var(--mut);font-weight:700}.ilc em{grid-row:1/3;grid-column:2;align-self:center;font-style:normal;font-weight:800;font-size:13px;color:#4ade80}
 .empty-ord.trn{display:flex;align-items:center;gap:10px;text-align:left}.empty-ord.trn .i3{width:48px;height:48px;flex:none}.empty-ord.trn small{display:block;color:var(--mut);font-weight:700}
+
+.a2hs{display:flex;align-items:center;gap:10px;position:relative;padding:10px 12px}.a2hs img{width:46px;height:46px;border-radius:12px;flex:none}.a2hs>div{flex:1;line-height:1.2}.a2hs b{font:800 16px "Baloo 2";display:block}.a2hs small{color:var(--mut);font-weight:700;font-size:12.5px}.a2x{position:absolute;top:2px;right:6px;color:var(--mut);font-size:18px;width:24px;height:24px}
+.a2st{margin:4px 0 10px;padding-left:22px;display:flex;flex-direction:column;gap:10px;font-size:16px}.a2st small{color:var(--mut)}.a2i{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:8px;background:var(--soft);margin-left:4px;font-size:15px}
 /* logo */
 .lgw{position:relative;width:52px;height:52px;flex:none;border-radius:16px;padding:3px;background:conic-gradient(#ffcf5a 0 var(--xp,0%),rgba(255,255,255,.3) 0);cursor:pointer}
 .lgw .lgi{width:100%;height:100%;border-radius:13px;overflow:hidden;background:#fff;display:grid;place-items:center}
@@ -1230,11 +1241,21 @@ function logoFile(f){if(!f||!/^image\//.test(f.type))return toast('Bir resim dos
   const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),Z=96;c.width=c.height=Z;const g=c.getContext('2d'),m=Math.min(im.width,im.height);g.fillStyle='#fff';g.fillRect(0,0,Z,Z);g.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,Z,Z);
     let d=c.toDataURL('image/png');if(d.length>16000)d=c.toDataURL('image/jpeg',.82);if(d.length>16000)d=c.toDataURL('image/jpeg',.6);S.logo=d;save();toast('Logon kaydedildi','g');if(CL.user)CL.dirty=true;render();update()};im.onerror=()=>toast('Resim açılamadı','b');im.src=r.result};r.readAsDataURL(f)}
 document.addEventListener('change',e=>{if(e.target.id==='lgfile'){logoFile(e.target.files&&e.target.files[0]);e.target.value=''}});
+let BIP=null;const IS_IOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function isApp(){return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();BIP=e;if(typeof tab!=='undefined'&&(tab==='ev'||tab==='sirket'))render()});
+addEventListener('appinstalled',()=>{BIP=null;toast('Patron Kenti ana ekrana eklendi!','g');render()});
+if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+function a2hsCard(full){if(isApp())return full?'<div class="card"><div class="ch"><h2>Ana ekran</h2></div><p class="hint" style="margin:0">Oyun ana ekranından uygulama olarak açık. ✓</p></div>':'';if(!full&&S.a2hsX)return '';
+  return `<div class="card a2hs"><img src="icon-192.png" alt=""><div><b>Ana ekrana ekle</b><small>Oyunu uygulama gibi tam ekran aç, tek dokunuşla gir.</small></div>${BIP||!IS_IOS?`<button class="btn ok sm" data-a="a2hs">Ekle</button>`:`<button class="btn ok sm" data-a="a2hs">Nasıl?</button>`}${full?'':'<button class="a2x" data-a="a2hsx" aria-label="Kapat">×</button>'}</div>`}
+function a2hsHTML(){return `<div class="pnh"><h3>Ana ekrana ekle</h3><button class="x" data-a="close" aria-label="Kapat">×</button></div>${IS_IOS?`
+  <ol class="a2st"><li><b>Safari</b>'de aç <small>(Chrome'daysan sağ üstteki paylaş düğmesi de olur)</small></li><li>Alttaki <b>Paylaş</b> düğmesine dokun <span class="a2i">⬆︎</span></li><li>Aşağı kaydırıp <b>Ana Ekrana Ekle</b>'yi seç <span class="a2i">⊞</span></li><li>Sağ üstte <b>Ekle</b>'ye dokun</li></ol><p class="hint">Patron Kenti simgesi ana ekranında görünür, oradan açınca tam ekran çalışır. İlerlemen aynı kalır (hesabın bağlıysa bulutta da durur).</p>`:`
+  <ol class="a2st"><li>Tarayıcının sağ üstündeki <b>⋮</b> menüsüne dokun</li><li><b>Ana ekrana ekle</b> ya da <b>Uygulamayı yükle</b>'yi seç</li><li><b>Ekle / Yükle</b>'ye dokun</li></ol><p class="hint">Bilgisayarda Chrome veya Edge adres çubuğundaki yükle simgesine (⊕) basabilirsin.</p>`}`}
 function homeCity(){const L=S.plots.map((p,i)=>p.b?i:-1).filter(i=>i>=0).slice(0,9);let h='';
   const PO=[[1,1],[0,1],[1,0],[1,2],[2,1],[0,0],[2,2],[0,2],[2,0]];L.forEach((pi,n)=>{const b=S.plots[pi].b,d=B[b.t],gi=PO[n][0],gj=PO[n][1];h+=`<div class="hcm" style="left:calc(50% + ${(gi-gj)*50-48}px);top:${54+(gi+gj)*25-44}px;z-index:${gi+gj+2}">${art(d.k,d.c,true,b.lv)}</div>`});
   return h||'<div class="hce">Henüz tesisin yok, ilkini kur!</div>'}
 function vEv(){
-  return `${CL.user?'':`<button class="hacc" data-a="hesap">☁ Giriş yap, ilerlemeni sakla</button>`}
+  return `${CL.user?'':`<button class="hacc" data-a="hesap">☁ Giriş yap, ilerlemeni sakla</button>`}${a2hsCard(0)}
   <section class="hcity" data-a="go" data-v="sehir"><span class="hct">Şehrim${S.home&&ILP[S.home]?' · '+ILP[S.home][1]:''}</span><div class="hgnd"></div>${homeCity()}<span class="hbub" id="hbub"></span><span class="hgo">Şehre git ›</span></section>
   <div class="htoday"><button data-a="go" data-v="siparis">${ICN.clip()}<div><b id="hord">0</b><small>sipariş hazır</small></div></button><button data-a="go" data-v="turkiye">${ICN.truck()}<div><b id="hship">0</b><small>yolda</small></div></button><button data-a="go" data-v="lig">${ICN.podium()}<div><b>${TIERS[S.sea.tier]}</b><small>ligde</small></div></button></div>
   <button class="giftb" data-a="dailyopen" id="giftb" hidden>${ICN.gift()}<span>Günlük ödülünü al!</span></button>
@@ -2061,7 +2082,7 @@ function vSirket(){
   return `<h2>${esc(S.name)}</h2>
   <div class="card"><div class="ch"><h2>Şirket logosu</h2></div><div class="lgset"><div class="lgi">${myLogo()}</div><div style="flex:1"><p class="hint" style="margin:0 0 8px">Kendi logonu yükle ya da aşağıdan hazır bir logo seç. Logon başlıkta ve profilinde görünür.</p><label class="btn ok" style="display:inline-flex;align-items:center;cursor:pointer">Logo yükle<input type="file" id="lgfile" accept="image/*" hidden></label>${S.logo?' <button class="btn sec sm" data-a="lgdel">Kaldır</button>':''}</div></div>
    <div class="lgp">${LGP.map((x,k)=>`<button class="${S.logo==='p:'+k?'on':''}" data-a="lgpick" data-v="${k}" aria-label="Hazır logo ${k+1}">${logoSVG(k)}</button>`).join('')}</div></div>
-  <div class="card"><div class="ch"><h2>Görünüm</h2></div><div class="thsel"><button class="${S.th!=='light'?'on':''}" data-a="thset" data-v="dark">🌙 Koyu</button><button class="${S.th==='light'?'on':''}" data-a="thset" data-v="light">☀️ Açık</button></div></div>
+  ${a2hsCard(1)}<div class="card"><div class="ch"><h2>Görünüm</h2></div><div class="thsel"><button class="${S.th!=='light'?'on':''}" data-a="thset" data-v="dark">🌙 Koyu</button><button class="${S.th==='light'?'on':''}" data-a="thset" data-v="light">☀️ Açık</button></div></div>
   <div class="card acct"><div class="ch"><h2>Hesap ve bulut kaydı</h2></div><p class="hint" id="cloudst"></p>${CL.user?`<div class="kv"><span>Hesap</span><b>${esc(CL.user.email||CL.user.displayName||'')}</b></div><div class="row2"><button class="btn blue" data-a="csave">Şimdi kaydet</button><button class="btn sec" data-a="logout">Çıkış yap</button></div>`:`<button class="btn gold wide" data-a="hesap">Giriş yap veya kayıt ol</button>`}</div>
   <div class="stats"><div><small>Şirket değeri</small><b id="cw"></b></div><div><small>Toplam kazanç</small><b id="ce"></b></div><div><small>Satılan ürün</small><b id="cs"></b></div><div><small>Teslim edilen sipariş</small><b id="co"></b></div><div><small>En iyi lig sırası</small><b>${S.st.seasons?S.st.best+'.':'—'}</b></div><div><small>Oyun süresi</small><b id="ct"></b></div></div>
   <div class="card"><b class="bal" style="font-size:20px">Görevler</b><div id="tlist"></div></div>
@@ -2163,6 +2184,7 @@ function renderSheet(){
   const pn=$('#pn');
   if(sheet.k==='modal'){pn.innerHTML=sheet.h;return}
   if(sheet.k==='menu'){pn.innerHTML=menuHTML();return}
+  if(sheet.k==='a2hs'){pn.innerHTML=a2hsHTML();return}
   if(sheet.k==='hesap'){pn.innerHTML=hesapHTML();return}
   if(sheet.k==='omnew'){pn.innerHTML=omNewHTML();setTimeout(omSync,0);return}
   if(sheet.k==='il'){pn.innerHTML=ilHTML();return}
@@ -2273,6 +2295,8 @@ const A={
   qty:t=>{const d={...t.dataset};delete d.a;openSheet({k:'qty',d,q:null})},
   qset:t=>{const el=$('#qin');if(el){el.value=t.dataset.v;qSync()}},
   qstep:t=>{const el=$('#qin');if(el){el.value=Math.max(1,(Math.floor(+el.value)||0)+ +t.dataset.v);qSync();const f=qInfo(sheet.d);if(f&&+el.value>f.mx){el.value=f.mx;qSync()}}},
+  a2hs:async()=>{if(BIP){BIP.prompt();try{await BIP.userChoice}catch(e){}BIP=null;render();return}openSheet({k:'a2hs'})},
+  a2hsx:()=>{S.a2hsX=1;save();render()},
   lgpick:t=>{S.logo='p:'+t.dataset.v;save();if(CL.user)CL.dirty=true;render();update();toast('Logo seçildi','g')},
   lgdel:t=>{delete S.logo;save();if(CL.user)CL.dirty=true;render();update()},
   thset:t=>{S.th=t.dataset.v;save();applyTh();render()},
@@ -2433,7 +2457,7 @@ let lt=performance.now();
 setInterval(()=>{const n=performance.now();let el=Math.min(10800,(n-lt)/1000);lt=n;if(el>3){sim=true;while(el>1){step(1);el--}sim=false}step(el);update();runFx()},1000);
 setInterval(save,5000);
 setInterval(()=>{if(CL.user)cloudPush()},20000);
-const BUILD='b32';
+const BUILD='b33';
 async function verCheck(){try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&!document.getElementById('newver')){const d=document.createElement('button');d.id='newver';d.className='btn gold';d.textContent='Yeni sürüm hazır · Yenile';d.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:96px;z-index:999;box-shadow:0 6px 20px rgba(0,0,0,.4)';d.onclick=()=>location.reload();document.body.appendChild(d)}}catch(e){}}
 if(location.protocol.startsWith('http')){setTimeout(verCheck,8000);setInterval(verCheck,180000)}setInterval(()=>{if(CL.user)frLoad(true)},60000);setInterval(()=>{if(CL.user&&tab==='arkadas')frLoad(true)},20000);
 cloudInit();
