@@ -512,6 +512,10 @@ nav button.on .i3{transform:translateY(-3px) scale(1.1)}
 
 .citybar{display:flex;gap:8px;overflow-x:auto;margin:0 -12px 10px;padding:2px 12px 4px;scrollbar-width:none}.citybar button{flex:none;display:flex;flex-direction:column;align-items:flex-start;background:var(--card);color:var(--ink);border-radius:14px;padding:6px 12px;font:800 15px/1.1 "Baloo 2";border:2px solid var(--line)}.citybar button small{font:800 11px Nunito;color:var(--mut)}.citybar button.on{background:#e8463a;color:#fff;border-color:#e8463a}.citybar button.on small{color:#ffd9d2}
 .cityfull{background:rgba(232,70,58,.15);border:2px solid #e8463a;border-radius:14px;padding:9px 12px;margin-bottom:10px;font-size:14px}
+
+.taxc .tag2{background:#e8463a;color:#fff}.txb{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--card2);border:2px solid var(--line);border-radius:12px;padding:8px 10px;margin:6px 0}.txb.late{border-color:#e8463a;background:rgba(232,70,58,.12)}.txb small{display:block;color:var(--mut);font-size:12px}.txb em{font-style:normal;font-weight:800;font-size:12.5px;text-align:right}
+.txd summary{cursor:pointer;font-weight:800;color:var(--mut);margin-top:8px}
+.taxw{display:flex;align-items:center;gap:6px;width:100%;margin:0 0 10px;padding:10px 12px;border-radius:14px;background:rgba(232,70,58,.15);border:2px solid #e8463a;color:var(--ink);font:700 14px Nunito;text-align:left;flex-wrap:wrap}.taxw>span:last-child{margin-left:auto;font-weight:900;color:#e8463a}
 /* logo */
 .lgw{position:relative;width:52px;height:52px;flex:none;border-radius:16px;padding:3px;background:conic-gradient(#ffcf5a 0 var(--xp,0%),rgba(255,255,255,.3) 0);cursor:pointer}
 .lgw .lgi{width:100%;height:100%;border-radius:13px;overflow:hidden;background:#fff;display:grid;place-items:center}
@@ -900,8 +904,33 @@ function tick(n){const dt=Math.min(.1,(n-dl)/1000);dl=n;if(S){if(dM===null){dM=S
 requestAnimationFrame(tick);
 
 /* ---------- Simülasyon ---------- */
+/* v41: gelir vergisi */
+const TAXLV=5,TAXP=24*3600e3,TAXDL=48*3600e3;
+const TAXB=[[1000,0.05,'₺1 B/sn\'ye kadar'],[10000,0.10,'₺1–10 B/sn'],[50000,0.15,'₺10–50 B/sn'],[Infinity,0.20,'₺50 B/sn üstü']];
+function taxRate(){const e=S.ema||0;return (TAXB.find(b=>e<=b[0])||TAXB[3])[1]}
+function taxInit(){if(!S.tx)S.tx={acc:0,base:0,bills:[],per:Date.now(),paid:0,warn:0}}
+function taxDebt(){taxInit();return S.tx.bills.reduce((a,b)=>a+b.a,0)}
+function taxTick(){if(!S||!S.tx)return;const now=Date.now();
+  if(now-S.tx.per>=TAXP){if(S.tx.acc>=1)S.tx.bills.push({a:Math.round(S.tx.acc),b:Math.round(S.tx.base),r:taxRate(),t:now,dl:now+TAXDL});S.tx.acc=0;S.tx.base=0;S.tx.per=now;if(!sim)toast('🧾 Yeni vergi dönemi kapandı. Vergi borcunu 2 gün içinde Banka\'dan öde.','y')}
+  const late=S.tx.bills.filter(b=>now>b.dl);if(late.length)taxSeize(late);
+  const soon=S.tx.bills.find(b=>b.dl-now<6*3600e3);if(soon&&!sim&&now-(S.tx.warn||0)>15*60e3){S.tx.warn=now;toast(`⚠️ Vergi borcunun son ödeme tarihine ${dur((soon.dl-now)/1000)} kaldı! Ödemezsen devlet tesislerine el koyacak.`,'b')}}
+function taxSeize(late){let need=Math.round(late.reduce((a,b)=>a+b.a,0)*1.25);const pay=Math.min(S.money,need);S.money-=pay;need-=pay;const took=[];
+  if(need>0){const L=[];const cs=[[curCity(),S.plots],...Object.entries(S.cities||{}).map(([k,v])=>[+k,v])];cs.forEach(([c,pl])=>pl.forEach((p,i)=>{if(p.b)L.push({c,p,v:Math.max(1,p.b.inv*0.6+plotCost()*0.2)})}));
+    L.sort((a,b)=>a.v-b.v);for(const x of L){if(need<=0)break;took.push(B[x.p.b.t].n+' ('+(ILP[x.c]?ILP[x.c][1]:'')+')');need-=x.v;x.p.b=null;x.p.lock=true}}
+  S.tx.bills=S.tx.bills.filter(b=>!late.includes(b));S.tx.seized=(S.tx.seized||[]).concat([{t:Date.now(),m:Math.round(pay),took}]).slice(-5);
+  if(!sim)toast(`🏛 Vergi borcun ödenmedi! Devlet ${pay?tl(pay)+' paranı':''}${pay&&took.length?' ve ':''}${took.length?took.length+' tesisine (arsasıyla birlikte) el koydu: '+took.slice(0,3).join(', '):''}${took.length>3?'…':''}`,'b');save();if(typeof render==='function'&&!sim)render()}
+function taxPayAll(incl){taxInit();let a=taxDebt()+(incl?Math.round(S.tx.acc):0);if(a<1)return toast('Ödenecek vergin yok','g');if(S.money<a)return toast('Paran yetmiyor: '+tl(a)+' gerekiyor','b');S.money-=a;S.tx.paid+=a;S.tx.bills=[];if(incl){S.tx.acc=0;S.tx.base=0}sfx('cash');toast('🧾 '+tl(a)+' vergi ödendi. Teşekkürler!','g');save();cloudPush();render()}
+function taxHTML(){taxInit();const now=Date.now(),d=taxDebt(),r=taxRate();
+  return `<section class="card taxc"><div class="ch"><h2>🏛 Vergi Dairesi</h2><span class="tag2">%${Math.round(r*100)} dilim</span></div>
+  ${S.lv<TAXLV?`<p class="hint" style="margin:0">Seviye ${TAXLV}'e kadar vergi yok.</p>`:''}
+  <div class="kv"><span>Ödenmemiş vergi borcu</span><b class="${d?'or':'grn'}">${tl(d)}</b></div>
+  ${S.tx.bills.map(b=>`<div class="txb ${b.dl-now<6*3600e3?'late':''}"><div><b>${tl(b.a)}</b><small>${new Date(b.t).toLocaleDateString('tr-TR')} dönemi · %${Math.round(b.r*100)} · kazanç ${tl(b.b)}</small></div><em>Son ödeme: <span data-end="${b.dl}"></span></em></div>`).join('')}
+  ${d?`<button class="btn ok wide" data-a="taxpay">Borcu öde · ${tl(d)}</button>`:''}
+  <div class="kv" style="margin-top:8px"><span>Bu dönem biriken vergi</span><b>${tl(S.tx.acc)}</b></div><p class="hint" style="margin:2px 0 6px">Dönem kapanışına <span data-end="${S.tx.per+TAXP}"></span> var. Kapanınca biriken vergi borca dönüşür ve ödemek için <b>2 gün</b> süren olur.</p>
+  ${S.tx.acc>=1?`<button class="btn sec wide" data-a="taxpre">Şimdiden öde · ${tl(S.tx.acc+d)}</button>`:''}
+  <details class="txd"><summary>Vergi dilimleri ve kurallar</summary>${TAXB.map(b=>`<div class="kv"><span>${b[2]}</span><b>%${b[1]*100}</b></div>`).join('')}<p class="hint">Vergi yalnızca gerçekten kazandığın paradan alınır (oyun kapalıyken biriken kazanç dahil). Dilim, saniyelik gelirine göre belirlenir. Süresi geçen borç %25 gecikme cezasıyla önce paranından alınır; para yetmezse devlet en düşük değerli tesislerine arsasıyla birlikte el koyar.</p>${S.tx.paid?`<div class="kv"><span>Şimdiye kadar ödediğin</span><b>${tl(S.tx.paid)}</b></div>`:''}${(S.tx.seized||[]).length?`<p class="hint or">Son haciz: ${new Date(S.tx.seized.at(-1).t).toLocaleString('tr-TR')} · ${S.tx.seized.at(-1).took.length} tesis</p>`:''}</details></section>`}
 function earn(a,src){
-  if(src!=='gift'&&S.ils&&S.ils.length)a*=1+ilBonus();S.money+=a;S.inc+=a;S.st.earned+=a;borAct(1,a*0.3);if(!sim)S.sea.you+=a;addXp(a/(10*ECO));dsRoll();if(S.ds[src]!=null)S.ds[src]+=a;
+  if(src!=='gift'&&S.ils&&S.ils.length)a*=1+ilBonus();S.money+=a;if(src!=='gift'&&a>0&&S.lv>=TAXLV){taxInit();S.tx.acc+=a*taxRate();S.tx.base+=a}S.inc+=a;S.st.earned+=a;borAct(1,a*0.3);if(!sim)S.sea.you+=a;addXp(a/(10*ECO));dsRoll();if(S.ds[src]!=null)S.ds[src]+=a;
 }
 function addXp(x){
   S.xp+=x;
@@ -968,6 +997,7 @@ function step(dt){
   // olaylar
   if(S.ev){S.ev.left-=dt;if(S.ev.left<=0)S.ev=null}
   else{S.evT-=dt;if(S.evT<=0){const e=EVS[Math.floor(Math.random()*EVS.length)];S.ev={...e,left:150};S.evT=R(120,240);if(!sim)toast(e.t,'y')}}
+  taxTick();
   // siparişler
   S.ord.forEach((o,i)=>{if(o.cd!=null){o.cd-=dt;if(o.cd<=0)S.ord[i]=genOrder()}else{o.left-=dt;if(o.left<=0){S.ord[i]={cd:20};if(!sim)toast(o.c+' siparişinden vazgeçti','b')}}});
   if(S.loan>0)S.loan*=1+0.00008*dt;
@@ -1275,7 +1305,7 @@ function homeCity(){const L=S.plots.map((p,i)=>p.b?i:-1).filter(i=>i>=0).slice(0
   const PO=[[1,1],[0,1],[1,0],[1,2],[2,1],[0,0],[2,2],[0,2],[2,0]];L.forEach((pi,n)=>{const b=S.plots[pi].b,d=B[b.t],gi=PO[n][0],gj=PO[n][1];h+=`<div class="hcm" style="left:calc(50% + ${(gi-gj)*50-48}px);top:${54+(gi+gj)*25-44}px;z-index:${gi+gj+2}">${art(d.k,d.c,true,b.lv)}</div>`});
   return h||'<div class="hce">Henüz tesisin yok, ilkini kur!</div>'}
 function vEv(){
-  return `${CL.user?'':`<button class="hacc" data-a="hesap">☁ Giriş yap, ilerlemeni sakla</button>`}${a2hsCard(0)}
+  return `${CL.user?'':`<button class="hacc" data-a="hesap">☁ Giriş yap, ilerlemeni sakla</button>`}${S.tx&&S.tx.bills.length?`<button class="taxw" data-a="go" data-v="banka">🧾 Vergi borcun var: <b>${tl(taxDebt())}</b> · son ödeme <span data-end="${Math.min(...S.tx.bills.map(b=>b.dl))}"></span><span>Öde ›</span></button>`:''}${a2hsCard(0)}
   <section class="hcity" data-a="go" data-v="sehir"><span class="hct">Şehrim${curCity()&&ILP[curCity()]?' · '+ILP[curCity()][1]:''}${cityList().length>1?' ('+cityList().length+' şehir)':''}</span><div class="hgnd"></div>${homeCity()}<span class="hbub" id="hbub"></span><span class="hgo">Şehre git ›</span></section>
   <div class="htoday"><button data-a="go" data-v="siparis">${ICN.clip()}<div><b id="hord">0</b><small>sipariş hazır</small></div></button><button data-a="go" data-v="turkiye">${ICN.truck()}<div><b id="hship">0</b><small>yolda</small></div></button><button data-a="go" data-v="lig">${ICN.podium()}<div><b>${TIERS[S.sea.tier]}</b><small>ligde</small></div></button></div>
   <button class="giftb" data-a="dailyopen" id="giftb" hidden>${ICN.gift()}<span>Günlük ödülünü al!</span></button>
@@ -1317,7 +1347,7 @@ function slotsHTML(i){
 }
 function vBanka(){
   if(!S.bank)S.bank={bal:0,dep:[]};
-  return `<section class="card bk1">${ICN.bank()}<div><b class="gold" id="bdebt"></b><small>Toplam kredi borcu</small></div><div class="bkb"><button class="btn blue sm" data-a="loan" id="lbtn">Kredi Çek</button><button class="btn sm sec" data-a="repay" id="rbtn">Borcu Öde</button></div></section>
+  return `${taxHTML()}<section class="card bk1">${ICN.bank()}<div><b class="gold" id="bdebt"></b><small>Toplam kredi borcu</small></div><div class="bkb"><button class="btn blue sm" data-a="loan" id="lbtn">Kredi Çek</button><button class="btn sm sec" data-a="repay" id="rbtn">Borcu Öde</button></div></section>
   <section class="card"><h2>Vadesiz Hesap</h2><div class="kv"><span>Bakiye</span><b class="grn" id="bbal"></b></div><p class="hint">Hesaptaki para dakikada <b>%${(0.05*finK()).toLocaleString('tr-TR',{maximumFractionDigits:3})}</b> faiz kazanır ve her an çekilebilir.${finTxt()}</p>
    <input type="number" inputmode="numeric" id="bamt" placeholder="Tutar girmek için dokun" min="0"><div class="row2"><button class="btn ok" data-a="dep">Para Yatır</button><button class="btn blue" data-a="wd">Para Çek</button></div></section>
   <section class="card"><h2>Vadeli Mevduat</h2><div class="kv"><span>En az yatırım</span><b>₺10.000</b></div><p class="hint">${rdl('fin')?finTxt()+'<br>':''}Paranı seçtiğin süre boyunca bağla, vade sonunda kâr payıyla birlikte al. Sen oyunda yokken de süre işler.</p>
@@ -2135,6 +2165,7 @@ function render(){
 }
 function update(){
   const lim=capOf(S.cap),tot=invTot();
+  if(tab!=='banka')document.querySelectorAll('[data-end]').forEach(e=>e.textContent=dur(Math.max(0,(+e.dataset.end-Date.now())/1000)));
   $('#rate').textContent='+'+tl(S.ema).replace('₺','');{const hl=$('#hlogo');if(hl){const k=String(S.logo||'')+S.name;if(hl._k!==k){hl._k=k;hl.innerHTML=myLogo()}}applyTh();const hn=$('#hname');if(hn)hn.textContent=S.name||'Patron Kenti';const hs=$('#hsub');if(hs)hs.textContent=(S.home&&ILP[S.home]?ILP[S.home][1]+' merkezli · ':'')+myIls().length+' il · %'+Math.floor(Math.min(100,S.xp/need(S.lv)*100));const lp=$('#lvp');if(lp)lp.style.setProperty('--xp',Math.min(100,S.xp/need(S.lv)*100)+'%')}
   $('#sndb').innerHTML=S.snd!==false?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9h4l5-4v14l-5-4H4zM16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9h4l5-4v14l-5-4H4zM17 9l5 6M22 9l-5 6"/></svg>';
   $('#lvl').textContent=S.lv;
@@ -2328,6 +2359,8 @@ const A={
   qstep:t=>{const el=$('#qin');if(el){el.value=Math.max(1,(Math.floor(+el.value)||0)+ +t.dataset.v);qSync();const f=qInfo(sheet.d);if(f&&+el.value>f.mx){el.value=f.mx;qSync()}}},
   a2hs:async()=>{if(BIP){BIP.prompt();try{await BIP.userChoice}catch(e){}BIP=null;render();return}openSheet({k:'a2hs'})},
   a2hsx:()=>{S.a2hsX=1;save();render()},
+  taxpay:()=>taxPayAll(false),
+  taxpre:()=>taxPayAll(true),
   citysw:t=>{citySwitch(+t.dataset.v);render();scrollTo(0,0);toast(ILP[curCity()][1]+' şehrine geçtin','g')},
   pzt:t=>{pzTab=t.dataset.v;render();scrollTo(0,0)},
   lgpick:t=>{S.logo='p:'+t.dataset.v;save();if(CL.user)CL.dirty=true;render();update();toast('Logo seçildi','g')},
@@ -2490,7 +2523,7 @@ let lt=performance.now();
 setInterval(()=>{const n=performance.now();let el=Math.min(10800,(n-lt)/1000);lt=n;if(el>3){sim=true;while(el>1){step(1);el--}sim=false}step(el);update();runFx()},1000);
 setInterval(save,5000);
 setInterval(()=>{if(CL.user)cloudPush()},20000);
-const BUILD='b40';
+const BUILD='b41';
 async function verCheck(){try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&!document.getElementById('newver')){const d=document.createElement('button');d.id='newver';d.className='btn gold';d.textContent='Yeni sürüm hazır · Yenile';d.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:96px;z-index:999;box-shadow:0 6px 20px rgba(0,0,0,.4)';d.onclick=()=>location.reload();document.body.appendChild(d)}}catch(e){}}
 if(location.protocol.startsWith('http')){setTimeout(verCheck,8000);setInterval(verCheck,180000)}setInterval(()=>{if(CL.user)frLoad(true)},60000);setInterval(()=>{if(CL.user&&tab==='arkadas')frLoad(true)},20000);
 cloudInit();
