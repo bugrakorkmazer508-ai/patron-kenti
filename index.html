@@ -1058,7 +1058,7 @@ function step(dt){
   // olaylar
   if(S.ev){S.ev.left-=dt;if(S.ev.left<=0)S.ev=null}
   else{S.evT-=dt;if(S.evT<=0){const e=EVS[Math.floor(Math.random()*EVS.length)];S.ev={...e,left:150};S.evT=R(120,240);if(!sim)toast(e.t,'y')}}
-  wkTick();moTick();dqTick();taxTick();if(S.auc&&S.auc.r<aRnd()&&!sim&&CL.user&&!AUC.busy&&Date.now()-(AUC.rt||0)>15000){AUC.rt=Date.now();aResolve()}
+  wkTick();moTick();dqTick();govTick();taxTick();if(S.auc&&S.auc.r<aRnd()&&!sim&&CL.user&&!AUC.busy&&Date.now()-(AUC.rt||0)>15000){AUC.rt=Date.now();aResolve()}
   // siparişler
   mgrSim(dt);
   S.ord.forEach((o,i)=>{if(o.cd!=null){o.cd-=dt;if(o.cd<=0)S.ord[i]=genOrder()}else{o.left-=dt;if(o.left<=0){S.ord[i]={cd:20};if(!sim)toast(o.c+' siparişinden vazgeçti','b')}}});
@@ -2075,7 +2075,7 @@ const NEWS={L:[],t:0,busy:false};
 async function newsLoad(){const fb=CL.fb;if(!fb||NEWS.busy||Date.now()-NEWS.t<60000)return;NEWS.busy=true;NEWS.t=Date.now();
   try{const F=fb.F,q=await F.getDocs(F.query(F.collection(fb.db,'news'),F.orderBy('t','desc'),F.limit(15)));const got=q.docs.map(d=>d.data()).filter(x=>x&&x.m&&Date.now()-x.t<3*864e5),mx=got.length?got[0].t:0;NEWS.L=NEWS.L.filter(x=>x.t>mx&&!got.some(y=>y.t===x.t&&y.m===x.m)).concat(got).slice(0,15)}catch(e){console.warn(e)}NEWS.busy=false}
 function newsPost(m){if(!CL.user||!CL.fb||sim)return;m=String(m).slice(0,140);if(NEWS.L.some(x=>x.m===m&&Date.now()-x.t<36e5))return;const F=CL.fb.F,x={u:CL.user.uid,m:String(m).slice(0,140),t:Date.now()};NEWS.L.unshift(x);F.addDoc(F.collection(CL.fb.db,'news'),x).catch(e=>console.warn(e))}
-function newsStr(){newsLoad();const e=wkEv(),a=[];if(S.ev)a.push('⚡ '+S.ev.t);a.push(e.i+' Bu hafta: '+e.n);NEWS.L.slice(0,10).forEach(x=>a.push(x.m+' ('+ago(x.t)+')'));a.push(mvEv().i+' Mevsim: '+mvEv().n);a.push(TIPS[Math.floor(S.t/60)%TIPS.length]);return a.join('     •     ')}
+function newsStr(){newsLoad();const e=wkEv(),a=[];if(S.ev)a.push('⚡ '+S.ev.t);a.push(e.i+' Bu hafta: '+e.n);{const j=govJob();if(!(GOV.r===j.r&&GOV.w))a.push(`🏛 Devlet ihalesi açık: ${fmt(j.q)} ${IT[j.id].n}, ödül ${tl(j.rw)}`)}NEWS.L.slice(0,10).forEach(x=>a.push(x.m+' ('+ago(x.t)+')'));a.push(mvEv().i+' Mevsim: '+mvEv().n);a.push(TIPS[Math.floor(S.t/60)%TIPS.length]);return a.join('     •     ')}
 function newsUpd(){const el=$('#newsT');if(!el)return;const t=newsStr();if(el._s===t)return;el._s=t;el.innerHTML=`<i class="mq" style="animation-duration:${Math.max(18,t.length*0.16)}s">${esc(t)}</i>`}
 async function ilClaim(p){const fb=CL.fb;if(!fb||!CL.user)return false;const F=fb.F;
   await F.setDoc(F.doc(fb.db,'cities',String(p)),{o:CL.user.uid,on:String(S.name).slice(0,24),col:uCol(CL.user.uid),t:Date.now()});
@@ -2274,6 +2274,9 @@ function flHTML(){const f=flt(),b=flBusy();return `<section class="card flc" id=
 /* ---------- Devlet ihalesi ---------- */
 const GOV={r:null,w:null,t:0,busy:false};
 const GRND=36e5,gRnd=()=>Math.floor(Date.now()/GRND),gEnd=()=>(gRnd()+1)*GRND;
+function govTick(){const r=gRnd();if(S.gvN===r)return;const first=S.gvN==null;S.gvN=r;S.gvSeen=0;if(sim||first&&S.lv<3)return;const j=govJob(r);
+  toast(`🏛 Yeni devlet ihalesi: ${fmt(j.q)} ${IT[j.id].n} · ödül ${tl(j.rw)}`,'y');
+  if(S.ntf&&'Notification' in window&&Notification.permission==='granted'&&document.hidden){try{const n=new Notification('Patron Kenti · Yeni devlet ihalesi',{body:`${fmt(j.q)} ${IT[j.id].n} isteniyor. Ödül ${tl(j.rw)}. İlk teslim eden kazanır!`,icon:'icon-192.png',tag:'gov'});n.onclick=()=>{window.focus();tab='siparis';render()}}catch(e){}}}
 function govJob(r){if(r==null)r=gRnd();const C=IDS.filter(id=>IT[id].tier>=1);let h=(r*2246822519)>>>0;const id=C[h%C.length];h=(h*1103515245+12345)>>>0;const q=[150,250,400,600,800][h%5];return{r,id,q,rw:Math.round(q*IT[id].p*4)}}
 async function govLoad(f){const fb=CL.fb;if(!fb||GOV.busy)return;const r=gRnd();if(!f&&GOV.r===r&&Date.now()-GOV.t<30000)return;GOV.busy=true;try{const F=fb.F,d=await F.getDoc(F.doc(fb.db,'gov',String(r)));GOV.r=r;GOV.w=d.exists()?d.data():null;GOV.t=Date.now();const e=$('#govc');if(e)e.outerHTML=govHTML()}catch(e){console.warn(e)}GOV.busy=false}
 function govHTML(){const j=govJob(),h=S.inv[j.id]||0,ok=h>=j.q;if(CL.user)govLoad();const w=GOV.r===j.r?GOV.w:null,me=w&&CL.user&&w.u===CL.user.uid;
@@ -2320,7 +2323,7 @@ function vSirket(){
   return `<h2>${esc(S.name)}</h2>
   <div class="card"><div class="ch"><h2>Şirket logosu</h2></div><div class="lgset"><div class="lgi">${myLogo()}</div><div style="flex:1"><p class="hint" style="margin:0 0 8px">Kendi logonu yükle ya da aşağıdan hazır bir logo seç. Logon başlıkta ve profilinde görünür.</p><label class="btn ok" style="display:inline-flex;align-items:center;cursor:pointer">Logo yükle<input type="file" id="lgfile" accept="image/*" hidden></label>${S.logo?' <button class="btn sec sm" data-a="lgdel">Kaldır</button>':''}</div></div>
    <div class="lgp">${LGP.map((x,k)=>`<button class="${S.logo==='p:'+k?'on':''}" data-a="lgpick" data-v="${k}" aria-label="Hazır logo ${k+1}">${logoSVG(k)}</button>`).join('')}</div></div>
-  <button class="btn blue wide" data-a="updopen" style="margin:0 0 12px">📰 Güncellemeler ve yakında gelecekler</button>${a2hsCard(1)}<div class="card"><div class="ch"><h2>Görünüm</h2></div><div class="thsel"><button class="${S.th!=='light'?'on':''}" data-a="thset" data-v="dark">🌙 Koyu</button><button class="${S.th==='light'?'on':''}" data-a="thset" data-v="light">☀️ Açık</button></div></div>
+  <button class="btn blue wide" data-a="updopen" style="margin:0 0 12px">📰 Güncellemeler ve yakında gelecekler</button><div class="card"><div class="ch"><h2>🔔 Bildirimler</h2></div><p class="hint" style="margin:0 0 8px">Oyun açıkken başka bir sekmedeysen ya da telefonda arka plandaysa yeni devlet ihalesi gelince bildirim alırsın.</p>${!('Notification' in window)?'<p class="hint or">Bu tarayıcı bildirimleri desteklemiyor. iPhone’da önce oyunu ana ekrana ekle.</p>':S.ntf&&Notification.permission==='granted'?'<button class="btn sec wide" data-a="ntfoff">Bildirimler açık · kapat</button>':'<button class="btn ok wide" data-a="ntfon">Bildirimleri aç</button>'}</div>${a2hsCard(1)}<div class="card"><div class="ch"><h2>Görünüm</h2></div><div class="thsel"><button class="${S.th!=='light'?'on':''}" data-a="thset" data-v="dark">🌙 Koyu</button><button class="${S.th==='light'?'on':''}" data-a="thset" data-v="light">☀️ Açık</button></div></div>
   <div class="card acct"><div class="ch"><h2>Hesap ve bulut kaydı</h2></div><p class="hint" id="cloudst"></p>${CL.user?`<div class="kv"><span>Hesap</span><b>${esc(CL.user.email||CL.user.displayName||'')}</b></div><div class="row2"><button class="btn blue" data-a="csave">Şimdi kaydet</button><button class="btn sec" data-a="logout">Çıkış yap</button></div>`:`<button class="btn gold wide" data-a="hesap">Giriş yap veya kayıt ol</button>`}</div>
   <div class="stats"><div><small>Şirket değeri</small><b id="cw"></b></div><div><small>Toplam kazanç</small><b id="ce"></b></div><div><small>Satılan ürün</small><b id="cs"></b></div><div><small>Teslim edilen sipariş</small><b id="co"></b></div><div><small>En iyi lig sırası</small><b>${S.st.seasons?S.st.best+'.':'—'}</b></div><div><small>Oyun süresi</small><b id="ct"></b></div></div>
   <div class="card"><b class="bal" style="font-size:20px">Görevler</b><div id="tlist"></div></div>
@@ -2349,7 +2352,7 @@ function update(){
   $('#xpb').style.width=Math.min(100,S.xp/need(S.lv)*100)+'%';
   newsUpd();if(tab==='siparis'&&GOV.r!=null&&GOV.r!==gRnd()){const e=$('#govc');if(e)e.outerHTML=govHTML()}
   const ready=S.ord.filter(o=>o.cd==null&&Object.entries(o.it).every(([id,q])=>(S.inv[id]||0)>=q)).length;
-  const od=$('#ord');if(od)od.hidden=!ready;
+  const od=$('#ord');if(od)od.hidden=!ready&&!(S.gvSeen===0&&!(GOV.r===gRnd()&&GOV.w));if(tab==='siparis')S.gvSeen=1;
   $('#tdot').hidden=!(taskDone()||dailyR||achReady());
   document.querySelectorAll('[data-cost]').forEach(b=>b.disabled=S.money<+b.dataset.cost);
   document.querySelectorAll('[data-gcost]').forEach(b=>b.disabled=S.gems<+b.dataset.gcost);
@@ -2592,6 +2595,8 @@ const A={
     S.money-=c;S.mv=(S.mv||0)+1;S.home=p;S.ils=[...new Set([p,...myIls().filter(x=>x!==old)])];save();cloudPush();closeSheet();sfx('level');confetti();
     toast('Ana şehrin ve bütün tesislerin '+ILP[p][1]+' iline taşındı','g');tvb.ok=0;render()},
   updopen:t=>openSheet({k:'upd'}),
+  ntfon:async t=>{if(!('Notification' in window))return;let p=Notification.permission;if(p!=='granted')p=await Notification.requestPermission();if(p==='granted'){S.ntf=1;toast('Bildirimler açıldı','g')}else toast('Bildirim izni verilmedi. Tarayıcı ayarlarından izin ver.','b');save();render()},
+  ntfoff:t=>{S.ntf=0;save();render()},
   skyup:t=>{const c=skyCost();if(S.money<c||skyF()>=SKYMAX)return;S.money-=c;S.sky=skyF()+1;sfx('build');burst(...ctr(t),['#ffd76a','#8fb3ff','#fff'],14,60);toast('Gökdelenin '+S.sky+' kat oldu: gelirin +%'+S.sky,'g');if(S.sky%10===0)newsPost('🏙 '+S.name+' gökdelenini '+S.sky+' kata çıkardı');render()},
   mgon:t=>{S.mg=S.mg||{};if(!S.mg.h){if(S.money<MGRC)return;S.money-=MGRC;S.mg.h=1}S.mg.on=1;sfx('cash');toast('Müdür göreve başladı','g');render()},
   mgoff:t=>{if(S.mg)S.mg.on=0;render()},
@@ -2718,7 +2723,7 @@ let lt=performance.now();
 setInterval(()=>{const n=performance.now();let el=Math.min(10800,(n-lt)/1000);lt=n;if(el>3){sim=true;while(el>1){step(1);el--}sim=false}step(el);update();runFx()},1000);
 setInterval(save,5000);
 setInterval(()=>{if(CL.user)cloudPush()},20000);
-const BUILD='b57';
+const BUILD='b58';
 async function verCheck(){try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&!document.getElementById('newver')){const d=document.createElement('button');d.id='newver';d.className='btn gold';d.textContent='Yeni sürüm hazır · Yenile';d.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:96px;z-index:999;box-shadow:0 6px 20px rgba(0,0,0,.4)';d.onclick=()=>location.reload();document.body.appendChild(d)}}catch(e){}}
 if(location.protocol.startsWith('http')){setTimeout(verCheck,8000);setInterval(verCheck,180000)}setInterval(()=>{if(CL.user)frLoad(true)},60000);setInterval(()=>{if(CL.user&&tab==='arkadas')frLoad(true)},20000);
 cloudInit();
