@@ -517,6 +517,7 @@ nav button.on .i3{transform:translateY(-3px) scale(1.1)}
 .taxc .tag2{background:#e8463a;color:#fff}.txb{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--card2);border:2px solid var(--line);border-radius:12px;padding:8px 10px;margin:6px 0}.txb.late{border-color:#e8463a;background:rgba(232,70,58,.12)}.txb small{display:block;color:var(--mut);font-size:12px}.txb em{font-style:normal;font-weight:800;font-size:12.5px;text-align:right}
 .txd summary{cursor:pointer;font-weight:800;color:var(--mut);margin-top:8px}
 .morow{display:flex;gap:10px;align-items:center;padding:7px 8px;border-radius:10px}.morow:nth-child(odd){background:rgba(255,255,255,.04)}.morow.me{background:rgba(242,194,48,.14)}.morow b{width:28px;text-align:center}.morow span{flex:1;font-weight:700}.morow em{font-style:normal;font-weight:800;color:#41e08a}.mor{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}.mor div{text-align:center;font-size:22px;background:rgba(255,255,255,.05);border-radius:10px;padding:6px}.mor small{display:block;font-size:10.5px;color:var(--ink2)}.bdgs{display:flex;gap:6px;flex-wrap:wrap}.bdg{display:inline-flex;flex-direction:column;align-items:center;font-size:24px;background:rgba(255,255,255,.06);border-radius:10px;padding:4px 6px}.bdg small{font-size:10px;color:var(--ink2)}
+.aucr{display:flex;width:100%;justify-content:space-between;align-items:center;gap:8px;padding:9px 10px;margin-top:6px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);color:var(--ink);text-align:left;font:inherit}.aucr small{display:block;color:var(--ink2);font-size:11.5px}.aucr em{font-style:normal;font-weight:800;font-size:13px;text-align:right}.aucb{margin:8px 0;padding:10px 12px;border-radius:14px;background:rgba(242,194,48,.10);border:1.5px solid rgba(242,194,48,.45)}.aucb>small{display:block;color:var(--ink2);margin-bottom:6px}
 .wkc{display:flex;gap:10px;align-items:flex-start;margin:0 0 10px;padding:10px 12px;border-radius:14px;background:linear-gradient(135deg,rgba(242,194,48,.16),rgba(232,70,58,.12));border:1.5px solid rgba(242,194,48,.45)}.wkc .wki{font-size:30px;line-height:1}.wkc small{display:block;color:var(--ink2);font-size:11px;font-weight:700}.wkc b{display:block;font:900 16px Nunito;color:var(--ink)}.wkc p{margin:2px 0 0;font-size:13px;color:var(--ink2)}.wkc em{display:block;margin-top:4px;font-size:12px;font-style:normal;color:#f2c230;font-weight:700}.wkc.mv{background:linear-gradient(135deg,rgba(79,123,255,.14),rgba(47,158,110,.12));border-color:rgba(111,180,255,.4)}.wkc.sm{padding:8px 10px}.wkc.sm .wki{font-size:24px}
 .taxw{display:flex;align-items:center;gap:6px;width:100%;margin:0 0 10px;padding:10px 12px;border-radius:14px;background:rgba(232,70,58,.15);border:2px solid #e8463a;color:var(--ink);font:700 14px Nunito;text-align:left;flex-wrap:wrap}.taxw>span:last-child{margin-left:auto;font-weight:900;color:#e8463a}
 /* logo */
@@ -1051,7 +1052,7 @@ function step(dt){
   // olaylar
   if(S.ev){S.ev.left-=dt;if(S.ev.left<=0)S.ev=null}
   else{S.evT-=dt;if(S.evT<=0){const e=EVS[Math.floor(Math.random()*EVS.length)];S.ev={...e,left:150};S.evT=R(120,240);if(!sim)toast(e.t,'y')}}
-  wkTick();moTick();taxTick();
+  wkTick();moTick();taxTick();if(S.auc&&S.auc.r<aRnd()&&!sim&&CL.user&&!AUC.busy&&Date.now()-(AUC.rt||0)>15000){AUC.rt=Date.now();aResolve()}
   // siparişler
   S.ord.forEach((o,i)=>{if(o.cd!=null){o.cd-=dt;if(o.cd<=0)S.ord[i]=genOrder()}else{o.left-=dt;if(o.left<=0){S.ord[i]={cd:20};if(!sim)toast(o.c+' siparişinden vazgeçti','b')}}});
   if(S.loan>0)S.loan*=1+0.00008*dt;
@@ -2012,6 +2013,34 @@ async function trLoad(force){if(TRM.busy)return;if(!force&&Date.now()-TRM.t<2500
       S.ils=[...new Set([...(S.home?[S.home]:[]),...mine])];save()}
     if(tab==='turkiye')trPaint();if(sheet&&(sheet.k==='home'||sheet.k==='il'))renderSheet()}catch(e){console.warn(e);TRM.err=e.code||e.message}
   TRM.busy=false}
+/* ---------- İl ihalesi ---------- */
+const ARND=2*864e5,AUC={b:{},t:0,busy:false};
+function aRnd(t){return Math.floor(((t||Date.now())+3*36e5)/ARND)}
+function aEnd(r){return ((r==null?aRnd():r)+1)*ARND-3*36e5}
+function aPl(r){if(r==null)r=aRnd();const C=IL.map(x=>x[0]).filter(p=>ILP[p][3]>=3).sort((a,b)=>a-b),out=[];let h=(r*2654435761)>>>0;while(out.length<3&&out.length<C.length){h=(h*1103515245+12345)>>>0;const p=C[h%C.length];if(!out.includes(p))out.push(p)}return out}
+function aLive(p){return aPl().includes(p)&&!(TRM.c[p]&&TRM.c[p].o)}
+function aHeld(p){return aPl(aRnd()-1).includes(p)&&!(TRM.c[p]&&TRM.c[p].o)&&(AUC.b[aRnd()-1]||[]).some(b=>b.pl===p)}
+function aTop(p,r){if(r==null)r=aRnd();return (AUC.b[r]||[]).filter(b=>b.pl===p).sort((a,b)=>b.a-a.a||a.t-b.t)[0]||null}
+async function aLoad(force,r){const fb=CL.fb;if(!fb||AUC.busy)return;if(r==null&&!force&&Date.now()-AUC.t<20000)return;AUC.busy=true;const rr=r==null?[aRnd(),aRnd()-1]:[r];
+  try{const F=fb.F;for(const x of rr){const q=await F.getDocs(F.query(F.collection(fb.db,'bids'),F.where('r','==',x),F.limit(100)));AUC.b[x]=q.docs.map(d=>d.data())}AUC.t=Date.now();aResolve();aRef()}catch(e){console.warn(e);AUC.err=e.code||e.message}AUC.busy=false}
+async function aResolve(){const a=S.auc;if(!a||a.r>=aRnd()||!CL.user)return;if(!AUC.b[a.r]){aLoad(true,a.r);return}
+  const top=aTop(a.pl,a.r);S.auc=null;
+  if(top&&top.u===CL.user.uid&&!(TRM.c[a.pl]&&TRM.c[a.pl].o&&TRM.c[a.pl].o!==CL.user.uid)){try{await ilClaim(a.pl);S.ils=[...new Set([...(S.ils||[]),a.pl])];queueModal(`<div class="modal"><div style="font-size:60px">🔨</div><h3>İhaleyi kazandın!</h3><p><b>${ILP[a.pl][1]}</b> artık senin. ${tl(a.a)} teklifinle kazandın.</p><button class="btn" data-a="mclose">Harika</button></div>`)}catch(e){S.money+=a.a;toast('İhale ili alınamadı, paran iade edildi','b')}}
+  else{S.money+=a.a;toast(`${ILP[a.pl][1]} ihalesini kaybettin, ${tl(a.a)} iade edildi`,'y')}save();render()}
+async function aBid(p,amt){if(!CL.user||!CL.fb)return;const r=aRnd(),cur=S.auc&&S.auc.r===r?S.auc:null,need=amt-(cur&&cur.pl===p?cur.a:0);if(S.money<need){toast('Paran yetmiyor','b');return}
+  const F=CL.fb.F;try{await F.setDoc(F.doc(CL.fb.db,'bids',r+'_'+CL.user.uid),{u:CL.user.uid,n:String(S.name).slice(0,24),r,pl:p,a:Math.round(amt),t:Date.now()})}catch(e){toast('Teklif verilemedi: '+(e.code||e.message),'b');return}
+  if(cur&&cur.pl!==p)S.money+=cur.a;S.money-=cur&&cur.pl===p?need:amt;S.auc={r,pl:p,a:Math.round(amt)};
+  AUC.b[r]=(AUC.b[r]||[]).filter(b=>b.u!==CL.user.uid).concat([{u:CL.user.uid,n:S.name,r,pl:p,a:Math.round(amt),t:Date.now()}]);save();sfx('cash');toast('🔨 '+ILP[p][1]+' için '+tl(amt)+' teklif verdin','g');aRef();update()}
+function aRef(){const el=$('#aucc');if(el)el.outerHTML=aucHTML()||'<i id="aucc"></i>';if(sheet&&sheet.k==='il')renderSheet()}
+function aMin(p){const t=aTop(p);return Math.max(ilCost(p),t?Math.ceil(t.a*1.05):0)}
+function aBox(p){const t=aTop(p),me=CL.user&&t&&t.u===CL.user.uid,my=S.auc&&S.auc.r===aRnd()?S.auc:null,mn=aMin(p);
+  return `<div class="aucb"><b>🔨 Bu il ihalede</b><small>Bitimine <span data-end="${aEnd()}"></span> · en yüksek teklifi veren alır</small>
+  <div class="kv"><span>En yüksek teklif</span><b>${t?tl(t.a)+' · '+esc(t.n)+(me?' (sen)':''):'Henüz yok'}</b></div>
+  ${my&&my.pl!==p?`<p class="hint or">Şu an ${ILP[my.pl][1]} ihalesinde teklifin var. Buraya teklif verirsen o teklifin geri çekilir (her turda tek ihale).</p>`:''}
+  ${CL.user?(ilOk(p)?`<div class="row2"><button class="btn ok" data-a="abid" data-p="${p}" data-v="${mn}" ${S.money<mn-(my&&my.pl===p?my.a:0)||me?'disabled':''}>${me?'Önde sensin':'Teklif ver · '+tl(mn)}</button><button class="btn gold" data-a="abid" data-p="${p}" data-v="${Math.ceil(mn*1.25)}" ${S.money<mn*1.25-(my&&my.pl===p?my.a:0)?'disabled':''}>+%25 · ${tl(Math.ceil(mn*1.25))}</button></div>`:'<p class="hint or">Teklif vermek için ilin alma şartlarını tamamla.</p>'):''}
+  <p class="hint">Teklif verdiğin para kilitlenir. Kaybedersen geri gelir. Her 2 günde bir 3 büyük il ihaleye çıkar ve her oyuncu bir turda sadece 1 ihaleye girebilir.</p></div>`}
+function aucHTML(){if(!CL.user)return '';aLoad();const L=aPl().filter(p=>!(TRM.c[p]&&TRM.c[p].o));if(!L.length)return '';
+  return `<section class="card aucc" id="aucc"><div class="ch"><h2>🔨 İl ihalesi</h2><small class="hint">bitimine <span data-end="${aEnd()}"></span></small></div>${L.map(p=>{const t=aTop(p),me=t&&t.u===CL.user.uid;return `<button class="aucr" data-a="il" data-p="${p}"><span><b>${ILP[p][1]}</b><small>${ILTN[ILP[p][3]]}${ilKind(p)==='port'?' · ⚓ liman':ilKind(p)?' · 🌊 kıyı':''}</small></span><em class="${me?'og':''}">${t?tl(t.a)+(me?' · sen öndesin':' · '+esc(t.n)):'Teklif yok · başlangıç '+tl(ilCost(p))}</em></button>`}).join('')}</section>`}
 async function ilClaim(p){const fb=CL.fb;if(!fb||!CL.user)return false;const F=fb.F;
   await F.setDoc(F.doc(fb.db,'cities',String(p)),{o:CL.user.uid,on:String(S.name).slice(0,24),col:uCol(CL.user.uid),t:Date.now()});
   TRM.c[p]={o:CL.user.uid,on:S.name,col:uCol(CL.user.uid),t:Date.now()};return true}
@@ -2075,17 +2104,17 @@ function ilClassHTML(){const rows=[1,2,3,4,5].map(t=>{const q=ILREQ[t],ok=S.lv>=
   <p class="hint">Şu anki nakliye indirimin: <b class="og">%${Math.round(shipDisc()*100)}</b> (en fazla %40). Sahip olduğun büyük bir ile mal satarsan %10–20 daha pahalıya satarsın.</p></section>`}
 function vTurkiye(){trLoad();
   return `<section class="card hero2" style="--h1:#c8102e;--h2:#7a0a1c">${ICN2.trmap()}<div><h2>Türkiye Haritası</h2><p class="hint">81 il, bütün oyuncular aynı haritada. Küçük iller hemen alınır; kıyı illeri, limanlar ve büyükşehirler seviye ve şirket değeri ister. Bir bölgenin yarısından fazlasını alırsan ek %10 gelir kazanırsın.</p></div></section>
-  <div class="trw"><div id="trin"></div><div class="zoom"><button data-a="tzin" aria-label="Yakınlaştır">+</button><button data-a="tzout" aria-label="Uzaklaştır">−</button><button data-a="tzhome" aria-label="Ana şehrime git" style="font-size:16px">🏠</button><button data-a="tzall" aria-label="Bütün Türkiye" style="font-size:15px">🗺</button></div>
+  ${aucHTML()}<div class="trw"><div id="trin"></div><div class="zoom"><button data-a="tzin" aria-label="Yakınlaştır">+</button><button data-a="tzout" aria-label="Uzaklaştır">−</button><button data-a="tzhome" aria-label="Ana şehrime git" style="font-size:16px">🏠</button><button data-a="tzall" aria-label="Bütün Türkiye" style="font-size:15px">🗺</button></div>
    <div class="trshc" id="trshipc"></div><div class="trlg"><span><i class="sw me"></i>Senin</span><span><i class="sw tk"></i>Başkasının</span><span><i class="sw fr"></i>Boş</span></div>${CL.user?'':'<button class="btn gold sm trlogin" data-a="hesap">İl almak için giriş yap</button>'}</div>
   <section class="card" id="trst">${trStats()}</section>${ilClassHTML()}<p class="hint" style="text-align:center">Harita verisi © OpenStreetMap katkıda bulunanlar</p>`}
 function ilHTML(){const p=sheet.p,[,n,r,t]=ILP[p],ow=ilOwner(p),me=ow&&(ow.o===myId()),c=ilCost(p),hd=`<div class="pnh"><h3>${n}</h3><button class="x" data-a="close" aria-label="Kapat">×</button></div>`;
   return hd+`<div class="ilhd"><svg viewBox="${ilBox(p)}" class="ilmini"><path d="${ILP[p][4]}" fill="${ow?ow.col:REGC[r]}" stroke="#fff" stroke-width="1"/></svg><div><b>${REG[r]} Bölgesi</b><small>${'★'.repeat(t)}${'☆'.repeat(5-t)} ${ILTN[t]}</small><small>${ilKind(p)==='port'?'⚓ Büyük liman':ilKind(p)?'🌊 Kıyı ili':'İç il'}</small></div></div>
   <div class="ilperk">${ilPerks(p).map(([x,i])=>`<div><span>${i}</span>${x}</div>`).join('')}</div>
-  ${ow?`<div class="kv"><span>Sahibi</span><b data-a="prof" data-id="${esc(ow.o)}" style="cursor:pointer"><i class="sw" style="background:${ow.col}"></i>${esc(ow.on||'Patron')}${me?' (sen)':''}</b></div>`:'<div class="kv"><span>Durum</span><b class="og">Boş, satın alınabilir</b></div>'}
+  ${ow?`<div class="kv"><span>Sahibi</span><b data-a="prof" data-id="${esc(ow.o)}" style="cursor:pointer"><i class="sw" style="background:${ow.col}"></i>${esc(ow.on||'Patron')}${me?' (sen)':''}</b></div>`:(aLive(p)?'<div class="kv"><span>Durum</span><b class="or">🔨 İhalede</b></div>':'<div class="kv"><span>Durum</span><b class="og">Boş, satın alınabilir</b></div>')}
   <div class="kv"><span>${REG[r]} bölgesinde senin</span><b>${regOwn(r)} / ${REGN[r]} il</b></div>
   ${p===S.home?`<p class="hint">Burası ana şehrin. Şehir ekranındaki bütün tesislerin burada.</p>`:''}
   ${ow?(me?(p===S.home?'':`<button class="btn sec wide" data-a="ilsell" data-p="${p}">İli bırak (parası iade edilmez)</button>`):''):
-   CL.user?`${S.home&&MOVE_ON?`<button class="btn blue wide" data-a="ilmove" data-p="${p}" style="margin-bottom:8px">Ana şehrimi buraya taşı · ${mvCost(p)?tl(mvCost(p)):'Ücretsiz'}</button>`:''}${ilReqList(p).length?`<div class="ilreq"><b>Alma şartları</b>${ilReqList(p).map(([ok,x,y])=>`<div class="${ok?'ok':'no'}"><span>${ok?'✓':'✗'}</span>${x}<small>${y}</small></div>`).join('')}</div>`:''}<button class="btn ok wide" data-a="ilbuy" data-p="${p}" ${S.money<c||!ilOk(p)?'disabled':''}>${ilOk(p)?'Satın al · '+tl(c):'🔒 Şartlar tamamlanınca · '+tl(c)}</button>${ilOk(p)&&S.money<c?'<p class="hint or">Paran yetmiyor.</p>':''}<p class="hint">Her yeni il bir öncekinden %25 daha pahalı. Kıyı illeri 1,5 kat, büyük limanlar 2 kat fiyatlı.</p>`:'<button class="btn gold wide" data-a="hesap">İl almak için giriş yap</button>'}`}
+   CL.user?`${S.home&&MOVE_ON?`<button class="btn blue wide" data-a="ilmove" data-p="${p}" style="margin-bottom:8px">Ana şehrimi buraya taşı · ${mvCost(p)?tl(mvCost(p)):'Ücretsiz'}</button>`:''}${ilReqList(p).length?`<div class="ilreq"><b>Alma şartları</b>${ilReqList(p).map(([ok,x,y])=>`<div class="${ok?'ok':'no'}"><span>${ok?'✓':'✗'}</span>${x}<small>${y}</small></div>`).join('')}</div>`:''}${aLive(p)?aBox(p):aHeld(p)?'<p class="hint or">Bu ilin ihalesi bitti, kazananın alması bekleniyor. Bu tur bitince serbest kalır.</p>':`<button class="btn ok wide" data-a="ilbuy" data-p="${p}" ${S.money<c||!ilOk(p)?'disabled':''}>${ilOk(p)?'Satın al · '+tl(c):'🔒 Şartlar tamamlanınca · '+tl(c)}</button>${ilOk(p)&&S.money<c?'<p class="hint or">Paran yetmiyor.</p>':''}`}<p class="hint">Her yeni il bir öncekinden %25 daha pahalı. Kıyı illeri 1,5 kat, büyük limanlar 2 kat fiyatlı.</p>`:'<button class="btn gold wide" data-a="hesap">İl almak için giriş yap</button>'}`}
 function homeHTML(){const q=(sheet.q||'').toLocaleLowerCase('tr');const tk=p=>TRM.c[p]&&(!CL.user||TRM.c[p].o!==CL.user.uid);
   const L=IL.filter(x=>!q||x[1].toLocaleLowerCase('tr').includes(q)).sort((a,b)=>a[1].localeCompare(b[1],'tr'));
   const has=S.plots.some(p=>p.b);
@@ -2482,7 +2511,8 @@ const A={
     try{await ilClaim(p);const F=CL.fb.F;await F.deleteDoc(F.doc(CL.fb.db,'cities',String(old)));delete TRM.c[old]}catch(e){toast('Taşınamadı: '+(e.code||e.message),'b');renderSheet();return}
     S.money-=c;S.mv=(S.mv||0)+1;S.home=p;S.ils=[...new Set([p,...myIls().filter(x=>x!==old)])];save();cloudPush();closeSheet();sfx('level');confetti();
     toast('Ana şehrin ve bütün tesislerin '+ILP[p][1]+' iline taşındı','g');tvb.ok=0;render()},
-  ilbuy:async t=>{const p=+t.dataset.p,c=ilCost(p);if(!CL.user||S.money<c)return;if(!ilOk(p)){toast('Bu ili almak için şartları tamamla','b');return}t.disabled=true;await trLoad(true);
+  abid:t=>{t.disabled=true;aBid(+t.dataset.p,+t.dataset.v)},
+  ilbuy:async t=>{const p=+t.dataset.p,c=ilCost(p);if(!CL.user||S.money<c)return;if(aLive(p)||aHeld(p)){toast('Bu il ihalede','b');return}if(!ilOk(p)){toast('Bu ili almak için şartları tamamla','b');return}t.disabled=true;await trLoad(true);
     if(TRM.c[p]&&TRM.c[p].o!==CL.user.uid){toast('Bu il az önce başka bir oyuncu tarafından alındı','b');renderSheet();return}
     try{await ilClaim(p)}catch(e){toast('Alınamadı: '+(e.code||e.message),'b');await trLoad(true);renderSheet();return}
     S.money-=c;S.ils=[...new Set([...myIls(),p])];save();cloudPush();sfx('cash');const[x,y]=ctr(t);burst(x,y,['#e30a17','#fff','#ffc23c'],24,90);
@@ -2594,7 +2624,7 @@ let lt=performance.now();
 setInterval(()=>{const n=performance.now();let el=Math.min(10800,(n-lt)/1000);lt=n;if(el>3){sim=true;while(el>1){step(1);el--}sim=false}step(el);update();runFx()},1000);
 setInterval(save,5000);
 setInterval(()=>{if(CL.user)cloudPush()},20000);
-const BUILD='b44';
+const BUILD='b45';
 async function verCheck(){try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&!document.getElementById('newver')){const d=document.createElement('button');d.id='newver';d.className='btn gold';d.textContent='Yeni sürüm hazır · Yenile';d.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:96px;z-index:999;box-shadow:0 6px 20px rgba(0,0,0,.4)';d.onclick=()=>location.reload();document.body.appendChild(d)}}catch(e){}}
 if(location.protocol.startsWith('http')){setTimeout(verCheck,8000);setInterval(verCheck,180000)}setInterval(()=>{if(CL.user)frLoad(true)},60000);setInterval(()=>{if(CL.user&&tab==='arkadas')frLoad(true)},20000);
 cloudInit();
