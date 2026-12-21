@@ -110,7 +110,7 @@ header{position:sticky;top:0;z-index:20;background:var(--pri);color:#fff;padding
 .cur small{font:600 12px Nunito;opacity:.75;margin-left:auto}
 .news{background:var(--pri2);color:#fff;font-size:14px;padding:6px 14px;display:flex;gap:8px;align-items:center}
 .news b{background:var(--acc);border-radius:6px;padding:0 6px;font-size:12px;flex:none}
-.news span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.news span{flex:1;white-space:nowrap;overflow:hidden}.news .mq{display:inline-block;font-style:normal;padding-left:100%;animation:mq 30s linear infinite}@keyframes mq{to{transform:translateX(-100%)}}
 main{max-width:900px;margin:0 auto;padding:14px}
 nav{position:fixed;bottom:0;left:0;right:0;z-index:30;background:var(--card);border-top:1px solid var(--line);display:flex;padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
 nav button{flex:1;min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;font-weight:800;color:var(--mut);border-radius:12px;position:relative}
@@ -953,7 +953,7 @@ function taxTick(){if(!S||!S.tx)return;const now=Date.now();
 function taxSeize(late){let need=Math.round(late.reduce((a,b)=>a+b.a,0)*1.25);const pay=Math.min(S.money,need);S.money-=pay;need-=pay;const took=[];
   if(need>0){const L=[];const cs=[[curCity(),S.plots],...Object.entries(S.cities||{}).map(([k,v])=>[+k,v])];cs.forEach(([c,pl])=>pl.forEach((p,i)=>{if(p.b)L.push({c,p,v:Math.max(1,p.b.inv*0.6+plotCost()*0.2)})}));
     L.sort((a,b)=>a.v-b.v);for(const x of L){if(need<=0)break;took.push(B[x.p.b.t].n+' ('+(ILP[x.c]?ILP[x.c][1]:'')+')');need-=x.v;x.p.b=null;x.p.lock=true}}
-  S.tx.bills=S.tx.bills.filter(b=>!late.includes(b));S.tx.seized=(S.tx.seized||[]).concat([{t:Date.now(),m:Math.round(pay),took}]).slice(-5);
+  S.tx.bills=S.tx.bills.filter(b=>!late.includes(b));S.tx.seized=(S.tx.seized||[]).concat([{t:Date.now(),m:Math.round(pay),took}]).slice(-5);if(took.length)newsPost('🏛 Devlet, vergisini ödemeyen '+S.name+' şirketinin '+took.length+' tesisine el koydu');
   if(!sim)toast(`🏛 Vergi borcun ödenmedi! Devlet ${pay?tl(pay)+' paranı':''}${pay&&took.length?' ve ':''}${took.length?took.length+' tesisine (arsasıyla birlikte) el koydu: '+took.slice(0,3).join(', '):''}${took.length>3?'…':''}`,'b');save();if(typeof render==='function'&&!sim)render()}
 function taxPayAll(incl){taxInit();let a=taxDebt()+(incl?Math.round(S.tx.acc):0);if(a<1)return toast('Ödenecek vergin yok','g');if(S.money<a)return toast('Paran yetmiyor: '+tl(a)+' gerekiyor','b');S.money-=a;S.tx.paid+=a;S.tx.bills=[];if(incl){S.tx.acc=0;S.tx.base=0}sfx('cash');toast('🧾 '+tl(a)+' vergi ödendi. Teşekkürler!','g');save();cloudPush();render()}
 function taxHTML(){taxInit();const now=Date.now(),d=taxDebt(),r=taxRate();
@@ -973,7 +973,7 @@ const MOR=[[100,0.10],[60,0.06],[30,0.03]],MOI=['🥇','🥈','🥉'];
 function moTick(){const k=monKey();if(!S.mo)S.mo={k,e:0};if(S.mo.k!==k){S.mo.pk=S.mo.k;S.mo.pe=S.mo.e;S.mo.pend=S.mo.k;S.mo.k=k;S.mo.e=0}if(S.mo.pend&&CL.user&&!sim){if(CL.board)moClaim();else boardLoad()}}
 function moRank(k,meVal){const me=myId(),L=[];(CL.board||[]).forEach(d=>{if(d.id===me)return;const v=d.mk===k?d.me:d.pmk===k?d.pme:null;if(v>0)L.push({id:d.id,n:d.n||'Patron',v,bd:d.p&&d.p.bd})});if(meVal>0)L.push({id:me,n:S.name,v:meVal,me:1});return L.sort((a,b)=>b.v-a.v)}
 function moClaim(){if(!S.mo||!S.mo.pend||!CL.user||!CL.board)return;const k=S.mo.pend;S.mo.pend=null;const L=moRank(k,S.mo.pe||0),r=L.findIndex(x=>x.me)+1;
-  if(r>=1&&r<=3&&L.length>=2){const[g,f]=MOR[r-1],cash=Math.round((S.mo.pe||0)*f);S.gems+=g;S.money+=cash;S.bdg=S.bdg||[];S.bdg.push({k,r});
+  if(r>=1&&r<=3&&L.length>=2){const[g,f]=MOR[r-1],cash=Math.round((S.mo.pe||0)*f);S.gems+=g;S.money+=cash;S.bdg=S.bdg||[];S.bdg.push({k,r});newsPost(MOI[r-1]+' '+S.name+', '+monName(k)+' sezonunu '+r+'. bitirdi');
     queueModal(`<div class="modal"><div style="font-size:64px">${MOI[r-1]}</div><h3>${monName(k)} sezonu bitti</h3><p>Ayı oyuncular arasında <b>${r}.</b> bitirdin ve rozet kazandın!</p><div class="kv"><span>Aylık kazancın</span><b>${tl(S.mo.pe||0)}</b></div><div class="kv"><span>Elmas</span><b>+${g}</b></div><div class="kv"><span>Nakit ödül</span><b>+${tl(cash)}</b></div><button class="btn" data-a="mclose">Harika</button></div>`)}
   else if(r>=1)toast(monName(k)+' sezonunu '+r+'. bitirdin','y');save()}
 function bdgHTML(bd){return (bd||[]).slice(-12).map(b=>`<span class="bdg" title="${monName(b.k)}: ${b.r}.">${MOI[b.r-1]}<small>${AYN[+b.k.split('-')[1]-1].slice(0,3)}</small></span>`).join('')}
@@ -2041,9 +2041,16 @@ function aBox(p){const t=aTop(p),me=CL.user&&t&&t.u===CL.user.uid,my=S.auc&&S.au
   <p class="hint">Teklif verdiğin para kilitlenir. Kaybedersen geri gelir. Her 2 günde bir 3 büyük il ihaleye çıkar ve her oyuncu bir turda sadece 1 ihaleye girebilir.</p></div>`}
 function aucHTML(){if(!CL.user)return '';aLoad();const L=aPl().filter(p=>!(TRM.c[p]&&TRM.c[p].o));if(!L.length)return '';
   return `<section class="card aucc" id="aucc"><div class="ch"><h2>🔨 İl ihalesi</h2><small class="hint">bitimine <span data-end="${aEnd()}"></span></small></div>${L.map(p=>{const t=aTop(p),me=t&&t.u===CL.user.uid;return `<button class="aucr" data-a="il" data-p="${p}"><span><b>${ILP[p][1]}</b><small>${ILTN[ILP[p][3]]}${ilKind(p)==='port'?' · ⚓ liman':ilKind(p)?' · 🌊 kıyı':''}</small></span><em class="${me?'og':''}">${t?tl(t.a)+(me?' · sen öndesin':' · '+esc(t.n)):'Teklif yok · başlangıç '+tl(ilCost(p))}</em></button>`}).join('')}</section>`}
+/* ---------- Haber bandı ---------- */
+const NEWS={L:[],t:0,busy:false};
+async function newsLoad(){const fb=CL.fb;if(!fb||NEWS.busy||Date.now()-NEWS.t<60000)return;NEWS.busy=true;NEWS.t=Date.now();
+  try{const F=fb.F,q=await F.getDocs(F.query(F.collection(fb.db,'news'),F.orderBy('t','desc'),F.limit(15)));const got=q.docs.map(d=>d.data()).filter(x=>x&&x.m&&Date.now()-x.t<3*864e5),mx=got.length?got[0].t:0;NEWS.L=NEWS.L.filter(x=>x.t>mx&&!got.some(y=>y.t===x.t&&y.m===x.m)).concat(got).slice(0,15)}catch(e){console.warn(e)}NEWS.busy=false}
+function newsPost(m){if(!CL.user||!CL.fb||sim)return;m=String(m).slice(0,140);if(NEWS.L.some(x=>x.m===m&&Date.now()-x.t<36e5))return;const F=CL.fb.F,x={u:CL.user.uid,m:String(m).slice(0,140),t:Date.now()};NEWS.L.unshift(x);F.addDoc(F.collection(CL.fb.db,'news'),x).catch(e=>console.warn(e))}
+function newsStr(){newsLoad();const e=wkEv(),a=[];if(S.ev)a.push('⚡ '+S.ev.t);a.push(e.i+' Bu hafta: '+e.n);NEWS.L.slice(0,10).forEach(x=>a.push(x.m+' ('+ago(x.t)+')'));a.push(mvEv().i+' Mevsim: '+mvEv().n);a.push(TIPS[Math.floor(S.t/60)%TIPS.length]);return a.join('     •     ')}
+function newsUpd(){const el=$('#newsT');if(!el)return;const t=newsStr();if(el._s===t)return;el._s=t;el.innerHTML=`<i class="mq" style="animation-duration:${Math.max(18,t.length*0.16)}s">${esc(t)}</i>`}
 async function ilClaim(p){const fb=CL.fb;if(!fb||!CL.user)return false;const F=fb.F;
   await F.setDoc(F.doc(fb.db,'cities',String(p)),{o:CL.user.uid,on:String(S.name).slice(0,24),col:uCol(CL.user.uid),t:Date.now()});
-  TRM.c[p]={o:CL.user.uid,on:S.name,col:uCol(CL.user.uid),t:Date.now()};return true}
+  TRM.c[p]={o:CL.user.uid,on:S.name,col:uCol(CL.user.uid),t:Date.now()};newsPost('🗺 '+S.name+', '+ILP[p][1]+' ilini aldı');return true}
 setInterval(()=>{if(S&&S.name&&!S.home&&!sheet&&!modalQ.length)openSheet({k:'home',q:''});if(tab==='turkiye')trLoad()},2500);
 /* harita çizimi */
 const TRW=1350,TRH=590;let tvb={x:0,y:0,w:TRW,h:TRH},tpan=null,tmoved=false;const tptrs=new Map();
@@ -2268,7 +2275,7 @@ function update(){
   $('#sndb').innerHTML=S.snd!==false?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9h4l5-4v14l-5-4H4zM16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9h4l5-4v14l-5-4H4zM17 9l5 6M22 9l-5 6"/></svg>';
   $('#lvl').textContent=S.lv;
   $('#xpb').style.width=Math.min(100,S.xp/need(S.lv)*100)+'%';
-  $('#newsT').textContent=S.ev?S.ev.t+' ('+Math.ceil(S.ev.left)+' sn)':TIPS[Math.floor(S.t/20)%TIPS.length];
+  newsUpd();
   const ready=S.ord.filter(o=>o.cd==null&&Object.entries(o.it).every(([id,q])=>(S.inv[id]||0)>=q)).length;
   const od=$('#ord');if(od)od.hidden=!ready;
   $('#tdot').hidden=!(taskDone()||dailyR||achReady());
@@ -2401,7 +2408,7 @@ function updSheet(){
 }
 function queueModal(h){modalQ.push(h)}
 function showModal(){if(sheet||!modalQ.length)return;sheet={k:'modal',h:modalQ.shift()};$('#sh').classList.add('open');renderSheet()}
-function onLevel(){
+function onLevel(){if(S.lv%5===0)newsPost('⭐ '+S.name+' seviye '+S.lv+' oldu');
   const nb2=Object.values(B).filter(d=>d.lv===S.lv).map(d=>d.n);
   const nr=[];Object.values(B).forEach(d=>d.r&&d.r.forEach(r=>{if(r.lv===S.lv)Object.keys(r.o).forEach(id=>nr.push(IT[id].n))}));
   queueModal(`<div class="modal">${cup('#ffc23c',60)}<h3>Seviye ${S.lv}!</h3><p>+5 elmas kazandın.</p>${nb2.length?`<p><b>Yeni tesisler:</b> ${nb2.join(', ')}</p>`:''}${nr.length?`<p><b>Yeni ürünler:</b> ${nr.join(', ')}</p>`:''}<button class="btn" data-a="mclose">Devam</button></div>`);
@@ -2624,7 +2631,7 @@ let lt=performance.now();
 setInterval(()=>{const n=performance.now();let el=Math.min(10800,(n-lt)/1000);lt=n;if(el>3){sim=true;while(el>1){step(1);el--}sim=false}step(el);update();runFx()},1000);
 setInterval(save,5000);
 setInterval(()=>{if(CL.user)cloudPush()},20000);
-const BUILD='b45';
+const BUILD='b46';
 async function verCheck(){try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&!document.getElementById('newver')){const d=document.createElement('button');d.id='newver';d.className='btn gold';d.textContent='Yeni sürüm hazır · Yenile';d.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:96px;z-index:999;box-shadow:0 6px 20px rgba(0,0,0,.4)';d.onclick=()=>location.reload();document.body.appendChild(d)}}catch(e){}}
 if(location.protocol.startsWith('http')){setTimeout(verCheck,8000);setInterval(verCheck,180000)}setInterval(()=>{if(CL.user)frLoad(true)},60000);setInterval(()=>{if(CL.user&&tab==='arkadas')frLoad(true)},20000);
 cloudInit();
