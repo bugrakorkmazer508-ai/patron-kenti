@@ -518,6 +518,7 @@ nav button.on .i3{transform:translateY(-3px) scale(1.1)}
 .txd summary{cursor:pointer;font-weight:800;color:var(--mut);margin-top:8px}
 .morow{display:flex;gap:10px;align-items:center;padding:7px 8px;border-radius:10px}.morow:nth-child(odd){background:rgba(255,255,255,.04)}.morow.me{background:rgba(242,194,48,.14)}.morow b{width:28px;text-align:center}.morow span{flex:1;font-weight:700}.morow em{font-style:normal;font-weight:800;color:#41e08a}.mor{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}.mor div{text-align:center;font-size:22px;background:rgba(255,255,255,.05);border-radius:10px;padding:6px}.mor small{display:block;font-size:10.5px;color:var(--ink2)}.bdgs{display:flex;gap:6px;flex-wrap:wrap}.bdg{display:inline-flex;flex-direction:column;align-items:center;font-size:24px;background:rgba(255,255,255,.06);border-radius:10px;padding:4px 6px}.bdg small{font-size:10px;color:var(--ink2)}
 .aucr{display:flex;width:100%;justify-content:space-between;align-items:center;gap:8px;padding:9px 10px;margin-top:6px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);color:var(--ink);text-align:left;font:inherit}.aucr small{display:block;color:var(--ink2);font-size:11.5px}.aucr em{font-style:normal;font-weight:800;font-size:13px;text-align:right}.aucb{margin:8px 0;padding:10px 12px;border-radius:14px;background:rgba(242,194,48,.10);border:1.5px solid rgba(242,194,48,.45)}.aucb>small{display:block;color:var(--ink2);margin-bottom:6px}
+.dqr{display:flex;align-items:center;gap:10px;padding:8px 4px;border-bottom:1px solid var(--line)}.dqr>div{flex:1}.dqr small{display:block;color:var(--ink2);font-size:11.5px}.dqr em{font-style:normal;color:#41e08a;font-weight:800;font-size:13px}.dqr.got b{text-decoration:line-through;opacity:.7}.dqr.all{border:0}.dqb{height:7px;border-radius:5px;background:rgba(255,255,255,.08);margin:4px 0 2px;overflow:hidden}.dqb i{display:block;height:100%;background:linear-gradient(90deg,#f2c230,#41e08a)}
 .wkc{display:flex;gap:10px;align-items:flex-start;margin:0 0 10px;padding:10px 12px;border-radius:14px;background:linear-gradient(135deg,rgba(242,194,48,.16),rgba(232,70,58,.12));border:1.5px solid rgba(242,194,48,.45)}.wkc .wki{font-size:30px;line-height:1}.wkc small{display:block;color:var(--ink2);font-size:11px;font-weight:700}.wkc b{display:block;font:900 16px Nunito;color:var(--ink)}.wkc p{margin:2px 0 0;font-size:13px;color:var(--ink2)}.wkc em{display:block;margin-top:4px;font-size:12px;font-style:normal;color:#f2c230;font-weight:700}.wkc.mv{background:linear-gradient(135deg,rgba(79,123,255,.14),rgba(47,158,110,.12));border-color:rgba(111,180,255,.4)}.wkc.sm{padding:8px 10px}.wkc.sm .wki{font-size:24px}
 .taxw{display:flex;align-items:center;gap:6px;width:100%;margin:0 0 10px;padding:10px 12px;border-radius:14px;background:rgba(232,70,58,.15);border:2px solid #e8463a;color:var(--ink);font:700 14px Nunito;text-align:left;flex-wrap:wrap}.taxw>span:last-child{margin-left:auto;font-weight:900;color:#e8463a}
 /* logo */
@@ -1052,7 +1053,7 @@ function step(dt){
   // olaylar
   if(S.ev){S.ev.left-=dt;if(S.ev.left<=0)S.ev=null}
   else{S.evT-=dt;if(S.evT<=0){const e=EVS[Math.floor(Math.random()*EVS.length)];S.ev={...e,left:150};S.evT=R(120,240);if(!sim)toast(e.t,'y')}}
-  wkTick();moTick();taxTick();if(S.auc&&S.auc.r<aRnd()&&!sim&&CL.user&&!AUC.busy&&Date.now()-(AUC.rt||0)>15000){AUC.rt=Date.now();aResolve()}
+  wkTick();moTick();dqTick();taxTick();if(S.auc&&S.auc.r<aRnd()&&!sim&&CL.user&&!AUC.busy&&Date.now()-(AUC.rt||0)>15000){AUC.rt=Date.now();aResolve()}
   // siparişler
   S.ord.forEach((o,i)=>{if(o.cd!=null){o.cd-=dt;if(o.cd<=0)S.ord[i]=genOrder()}else{o.left-=dt;if(o.left<=0){S.ord[i]={cd:20};if(!sim)toast(o.c+' siparişinden vazgeçti','b')}}});
   if(S.loan>0)S.loan*=1+0.00008*dt;
@@ -1413,8 +1414,21 @@ function vBanka(){
 }
 function depsHTML(){const now=Date.now();return S.bank.dep.length?'<h3 class="h3">Aktif mevduatlar</h3>'+S.bank.dep.map((d,k)=>{const done=now>=d.end;return `<div class="dep"><div><b>${tl(d.a)}</b><small>%${d.r} · ${done?'Vade doldu':'Kalan <span data-end="'+d.end+'"></span>'}</small></div>${done?`<button class="btn ok sm" data-a="vtopla" data-v="${k}">Topla ${tl(d.a*(1+d.r/100))}</button>`:`<div class="depr"><b class="gold">${tl(d.a*(1+d.r/100))}</b><button class="btn sm sec" data-a="vboz" data-v="${k}">Boz: ${tl(earlyV(d))}</button></div>`}</div>`}).join('')+'<p class="hint">Erken bozarsan anaparan geri gelir, ama o ana kadar biriken kâr payının sadece yarısını alırsın.</p>':''}
 function earlyV(d){const st=d.st||d.end-(d.m||(VADE.find(v=>v[1]===d.r)||[60])[0])*60000,f=Math.max(0,Math.min(1,(Date.now()-st)/Math.max(1,d.end-st)));return d.a*(1+d.r/100*f*0.5)}
+/* ---------- Günlük görevler ---------- */
+const DQP=[['ord','teslimat yap',l=>3+(l>20?2:0)],['ship','ile sevkiyat gönder',l=>2],['sold','ürün sat',l=>Math.round(40+l*8)],['earn','kazan',l=>0],['up','tesis yükselt',l=>2],['build','yeni tesis kur',l=>1],['bor','borsada işlem yap',l=>2]];
+function dqDay(){return new Date(Date.now()+3*36e5).toISOString().slice(0,10)}
+function dqStat(k){const st=S.st;return k==='earn'?st.earned:(st[k]||0)}
+function dqTick(){const d=dqDay();if(S.dq&&S.dq.d===d)return;let h=0;for(const c of d+(myId()||''))h=(h*31+c.charCodeAt(0))>>>0;const pool=DQP.map((x,i)=>i),pick=[];while(pick.length<3){h=(h*1103515245+12345)>>>0;const i=pool.splice(h%pool.length,1)[0];pick.push(i)}
+  S.dq={d,q:pick.map(i=>{const[k]=DQP[i];return{k,n:k==='earn'?Math.max(5e4,Math.round(S.ema*1800/1e3)*1e3):DQP[i][2](S.lv),b:dqStat(k),ok:0}}),all:0}}
+function dqProg(q){return Math.max(0,dqStat(q.k)-q.b)}
+function dqTxt(q){const x=DQP.find(y=>y[0]===q.k);return q.k==='earn'?tl(q.n)+' kazan':fmt(q.n)+' '+x[1]}
+function dqHTML(){dqTick();const D=S.dq,done=D.q.filter(q=>q.ok).length;
+  return `<section class="card" id="dqc"><div class="ch"><h2>Günlük görevler</h2><small class="hint">yenilenmesine <span data-end="${Date.parse(dqDay()+'T00:00:00Z')+864e5-3*36e5}"></span></small></div>
+  ${D.q.map((q,i)=>{const p=Math.min(q.n,dqProg(q)),f=p>=q.n;return `<div class="dqr ${q.ok?'got':''}"><div><b>${dqTxt(q)}</b><div class="dqb"><i style="width:${p/q.n*100}%"></i></div><small>${q.k==='earn'?tl(p):fmt(p)} / ${q.k==='earn'?tl(q.n):fmt(q.n)}</small></div>${q.ok?'<em>✓ Alındı</em>':`<button class="btn sm ${f?'gold':'sec'}" data-a="dqc" data-i="${i}" ${f?'':'disabled'}>+8 💎</button>`}</div>`}).join('')}
+  <div class="dqr all"><div><b>Üçünü de bitir</b><small>${done} / 3 tamam</small></div>${D.all?'<em>✓ Alındı</em>':`<button class="btn sm ${done>=3?'gold':'sec'}" data-a="dqa" ${done>=3?'':'disabled'}>+20 💎 + ₺</button>`}</div></section>`}
+function dqReady(){if(!S.dq)return 0;return S.dq.q.filter(q=>!q.ok&&dqProg(q)>=q.n).length+(!S.dq.all&&S.dq.q.every(q=>q.ok)?1:0)}
 function vOdul(){
-  return `<section class="card"><div class="ch"><h2>Günlük Ödül</h2></div><div class="days" id="odays"></div><button class="btn gold wide" data-a="dailyopen" id="dbtn"></button></section>
+  return `${dqHTML()}<section class="card"><div class="ch"><h2>Günlük Ödül</h2></div><div class="days" id="odays"></div><button class="btn gold wide" data-a="dailyopen" id="dbtn"></button></section>
   <section class="card"><div class="ch"><h2>Görevler</h2></div><div id="tlist"></div></section>
   <section class="card"><div class="ch"><h2>Başarımlar</h2><span class="tag2" id="achc"></span></div><div id="achl"></div></section>
   <section class="card"><div class="ch"><h2>Turbo</h2></div><p class="hint">3 dakika boyunca tüm tesisler 2 kat hızlı çalışır.</p><button class="btn gold wide" data-a="turbo" id="turbobtn">10 elmas ile aç</button></section>`;
@@ -1607,9 +1621,10 @@ function updExtra(){
       $('#bs-'+i).textContent=fmt(b.sh[i]);{const a=b.a||[],tot=a.reduce((x,y)=>x+y,0),sh=tot>0?a[i]/tot:0,e=$('#bd-'+i);if(e){e.textContent=sh>.35?'· Etki güçlü ▲▲':sh>.15?'· Etki orta ▲':'· Etki zayıf';e.className=sh>.35?'up':sh>.15?'':'dn'}}setH($('#bk-'+i),spark([...h,p]));
       $('#bx1-'+i).disabled=b.sh[i]<1;$('#bx2-'+i).disabled=b.sh[i]<1;$('#bb-'+i).disabled=S.money<p*1.01});
   }else if(tab==='odul'){
+    {const e=$('#dqc');if(e&&S.t%2<1)e.outerHTML=dqHTML()}
     const a=$('#achl');if(a)setH(a,achHTML());const c=$('#achc');if(c)c.textContent=(S.ach||[]).length+' / '+ACH.length;
   }
-  const ad=$('#tdot');if(ad&&achReady())ad.hidden=false;
+  const ad=$('#tdot');if(ad&&(achReady()||dqReady()))ad.hidden=false;
   const cr=$('#cloudst');if(cr)cr.textContent=cloudTxt();
 }
 Object.assign(ICN,{
@@ -2206,7 +2221,7 @@ function destHTML(id,q){trLoad();const L=destList(id,q),mk=q*sellP(id);if(!L.len
 const SHIPS={list:[],t:0,busy:false};
 async function shipLoad(force){const fb=CL.fb;if(!fb||SHIPS.busy)return;if(!force&&Date.now()-SHIPS.t<15000)return;SHIPS.busy=true;
   try{const F=fb.F,q=await F.getDocs(F.query(F.collection(fb.db,'ships'),F.where('t1','>',Date.now()),F.limit(60)));SHIPS.list=q.docs.map(d=>({k:d.id,...d.data()}));SHIPS.t=Date.now()}catch(e){console.warn(e)}SHIPS.busy=false}
-async function shipSend(id,q,dest){const o=destOpt(id,dest,q);if((S.inv[id]||0)<q)return;S.inv[id]-=q;const now=Date.now(),sh={id,q,to:dest,from:S.home,v:o.net,tax:o.tax,tx:o.rt.L,t0:now,t1:now+o.sec*1000,k:''};
+async function shipSend(id,q,dest){const o=destOpt(id,dest,q);if((S.inv[id]||0)<q)return;S.st.ship=(S.st.ship||0)+1;S.inv[id]-=q;const now=Date.now(),sh={id,q,to:dest,from:S.home,v:o.net,tax:o.tax,tx:o.rt.L,t0:now,t1:now+o.sec*1000,k:''};
   S.ship=S.ship||[];S.ship.push(sh);save();sfx('cash');toast(`🚚 ${fmt(q)} ${IT[id].n} ${ILP[dest][1]} yolunda · varınca +${tl(o.net)}`+(o.tax?` (yol vergisi ${tl(o.tax)})`:''),'g');update();
   if(CL.user&&CL.fb){try{const F=CL.fb.F,r=await F.addDoc(F.collection(CL.fb.db,'ships'),{u:CL.user.uid,n:String(S.name).slice(0,24),from:S.home,to:dest,id,q,t0:sh.t0,t1:sh.t1});sh.k=r.id;SHIPS.list.push({k:r.id,u:CL.user.uid,n:S.name,from:S.home,to:dest,id,q,t0:sh.t0,t1:sh.t1});save()}catch(e){console.warn(e)}}}
 function shipView(dst){const a=ILP[S.home],b=ILP[dst];if(!a||!b)return;tab='turkiye';render();scrollTo(0,0);const w=Math.max(380,Math.min(TRW,Math.hypot(b[5]-a[5],b[6]-a[6])*1.6));tvb.ok=1;tvb.w=w;tvb.h=w*trAsp();tvb.x=(a[5]+b[5])/2-w/2;tvb.y=(a[6]+b[6])/2-tvb.h/2;trApply();shipDraw()}
@@ -2439,9 +2454,9 @@ const A={
   close:()=>{if(sheet&&(sheet.k==='modal'||sheet.k==='home'))return;closeSheet()},
   mclose:()=>{closeSheet()},
   buyplot:t=>{const c=plotCost(),i=+t.dataset.i;if(S.money<c)return;if(opened()>=CITYMAX){toast(`Bu şehir doldu (${CITYMAX} arsa). Yeni bir il al, şehrini orada kur.`,'b');closeSheet();return}S.money-=c;S.plots[i].lock=false;toast(ensurePlots()?'Arsa senin! Şehir büyüdü, yeni mahalle açıldı':'Arsa senin!','g');closeSheet();render();fxBuild(i,['#8ccc68','#fff','#c9a77a']);sfx('pop')},
-  build:t=>{const d=B[t.dataset.t];if(S.money<d.cost||d.lv>S.lv)return;S.money-=d.cost;const i=+t.dataset.i;S.plots[i].b=nb(t.dataset.t);toast(d.n+' inşa edildi','g');closeSheet();render();fxBuild(i,['#c9a77a','#fff','#ffc23c','#a0703f']);sfx('build');shake(.3);buzz(25)},
+  build:t=>{const d=B[t.dataset.t];if(S.money<d.cost||d.lv>S.lv)return;S.money-=d.cost;const i=+t.dataset.i;S.plots[i].b=nb(t.dataset.t);toast(d.n+' inşa edildi','g');S.st.build=(S.st.build||0)+1;closeSheet();render();fxBuild(i,['#c9a77a','#fff','#ffc23c','#a0703f']);sfx('build');shake(.3);buzz(25)},
   recipe:t=>{const b=S.plots[+t.dataset.i].b,d=B[b.t],r=d.r[b.r],nr=+t.dataset.r;if(nr===b.r||(d.r[nr].lv||1)>S.lv)return;if(b.run&&r.i)for(const id in r.i)S.inv[id]=(S.inv[id]||0)+r.i[id];b.r=nr;b.run=0;b.pr=0;b.st=0;sfx('pop');toast(d.n+': artık '+Object.keys(d.r[nr].o).map(id=>IT[id].n).join(', ')+' üretiyor','g');if(sheet&&sheet.k==='plot')renderSheet();render()},
-  up:t=>{const b=S.plots[+t.dataset.i].b,c=upCost(b);if(S.money<c||b.lv>=MAXLV)return;S.money-=c;b.inv+=c;b.lv++;const[x,y]=ctr(t);toast(B[b.t].n+' Sv '+b.lv+' oldu','g');renderSheet();render();burst(x,y,['#ffc23c','#fff','#ff6a3d'],16,80);sfx('up');buzz(15);punch($('#pn .big svg'),1.12)},
+  up:t=>{const b=S.plots[+t.dataset.i].b,c=upCost(b);if(S.money<c||b.lv>=MAXLV)return;S.money-=c;b.inv+=c;b.lv++;S.st.up=(S.st.up||0)+1;const[x,y]=ctr(t);toast(B[b.t].n+' Sv '+b.lv+' oldu','g');renderSheet();render();burst(x,y,['#ffc23c','#fff','#ff6a3d'],16,80);sfx('up');buzz(15);punch($('#pn .big svg'),1.12)},
   sellb:t=>{const i=+t.dataset.i;if(confirmSell!==i){confirmSell=i;renderSheet();return}const p=S.plots[i];S.money+=p.b.inv*0.4;p.b=null;confirmSell=-1;closeSheet();render()},
   shopt:t=>{const b=S.plots[+t.dataset.i].b,id=t.dataset.id;b.on=b.on.includes(id)?b.on.filter(x=>x!==id):[...b.on,id];renderSheet()},
   cap:t=>{const c=capCost(S.cap);if(S.money<c){toast('Depoyu büyütmek için '+tl(c)+' lazım, sende '+tl(S.money)+' var','b');sfx('bad');wiggle(t);return}const o=capOf(S.cap);S.money-=c;S.cap++;sfx('up');burst(...ctr(t),['#14657a','#fff','#ffc23c'],10,50);punch(t);toast('Depo büyüdü: '+fmt(o)+' → '+fmt(capOf(S.cap))+' birim ('+tl(c)+')','g');update()},
@@ -2518,6 +2533,8 @@ const A={
     try{await ilClaim(p);const F=CL.fb.F;await F.deleteDoc(F.doc(CL.fb.db,'cities',String(old)));delete TRM.c[old]}catch(e){toast('Taşınamadı: '+(e.code||e.message),'b');renderSheet();return}
     S.money-=c;S.mv=(S.mv||0)+1;S.home=p;S.ils=[...new Set([p,...myIls().filter(x=>x!==old)])];save();cloudPush();closeSheet();sfx('level');confetti();
     toast('Ana şehrin ve bütün tesislerin '+ILP[p][1]+' iline taşındı','g');tvb.ok=0;render()},
+  dqc:t=>{const q=S.dq&&S.dq.q[+t.dataset.i];if(!q||q.ok||dqProg(q)<q.n)return;q.ok=1;S.gems+=8;sfx('cash');burst(...ctr(t),['#7fd3ff','#fff'],12,50);toast('Görev tamam: +8 elmas','g');render()},
+  dqa:t=>{const D=S.dq;if(!D||D.all||!D.q.every(q=>q.ok))return;D.all=1;const c=Math.max(5e4,Math.round(S.ema*600));S.gems+=20;S.money+=c;sfx('cash');confetti&&confetti();toast('Günün bütün görevleri bitti: +20 elmas, +'+tl(c),'g');render()},
   abid:t=>{t.disabled=true;aBid(+t.dataset.p,+t.dataset.v)},
   ilbuy:async t=>{const p=+t.dataset.p,c=ilCost(p);if(!CL.user||S.money<c)return;if(aLive(p)||aHeld(p)){toast('Bu il ihalede','b');return}if(!ilOk(p)){toast('Bu ili almak için şartları tamamla','b');return}t.disabled=true;await trLoad(true);
     if(TRM.c[p]&&TRM.c[p].o!==CL.user.uid){toast('Bu il az önce başka bir oyuncu tarafından alındı','b');renderSheet();return}
@@ -2561,11 +2578,11 @@ const A={
 Object.assign(A,{
   rdup:t=>{const k=t.dataset.v,r=RD.find(x=>x[0]===k),l=rdl(k);if(l>=RDMAX)return;const c=rdCost(r[3],l);if(S.money<c){sfx('bad');wiggle(t);return}
     S.money-=c;S.rd[k]=l+1;const[x,y]=ctr(t);burst(x,y,['#a78bfa','#fff','#6fe3f0'],16,70);sfx('up');toast(r[1]+' '+(l+1)+'. seviye','g');addXp(30+l*20);update()},
-  pbuy:t=>{const id=t.dataset.id,x=psList().find(y=>y.id===id);if(!x||x.me)return;const n=Math.floor(+t.dataset.q)||1,c=x.p*n*1.01;if(S.money<c){sfx('bad');return}S.money-=c;S.ps=S.ps||{};const h=S.ps[id]||(S.ps[id]={n:0,c:0,nm:x.n});h.n+=n;h.c+=c;h.lp=x.p;h.nm=x.n;sfx('cash');toast(fmt(n)+' lot '+x.n+' hissesi alındı','g');render()},
-  psell:t=>{const id=t.dataset.id,h=(S.ps||{})[id];if(!h)return;const n=Math.min(h.n,Math.floor(+t.dataset.q)||1),px=psPx(id)||h.lp||1,v=n*px*0.99;h.c=h.n>n?h.c*(1-n/h.n):0;h.n-=n;if(h.n<1)delete S.ps[id];S.money+=v;sfx('cash');toast('+'+tl(v),'g');render()},
-  bbuy:t=>{const i=+t.dataset.i,b=S.bor,p=b.p[i],n=Math.floor(+t.dataset.q)||10,c=p*n*1.01;if(S.money<c){sfx('bad');return}S.money-=c;b.sh[i]+=n;b.c[i]+=c;sfx('cash');burst(...ctr(t),['#41e08a','#fff'],8,40);update()},
+  pbuy:t=>{const id=t.dataset.id,x=psList().find(y=>y.id===id);if(!x||x.me)return;const n=Math.floor(+t.dataset.q)||1,c=x.p*n*1.01;if(S.money<c){sfx('bad');return}S.money-=c;S.ps=S.ps||{};const h=S.ps[id]||(S.ps[id]={n:0,c:0,nm:x.n});h.n+=n;h.c+=c;h.lp=x.p;S.st.bor=(S.st.bor||0)+1;h.nm=x.n;sfx('cash');toast(fmt(n)+' lot '+x.n+' hissesi alındı','g');render()},
+  psell:t=>{const id=t.dataset.id,h=(S.ps||{})[id];if(!h)return;S.st.bor=(S.st.bor||0)+1;const n=Math.min(h.n,Math.floor(+t.dataset.q)||1),px=psPx(id)||h.lp||1,v=n*px*0.99;h.c=h.n>n?h.c*(1-n/h.n):0;h.n-=n;if(h.n<1)delete S.ps[id];S.money+=v;sfx('cash');toast('+'+tl(v),'g');render()},
+  bbuy:t=>{const i=+t.dataset.i,b=S.bor,p=b.p[i],n=Math.floor(+t.dataset.q)||10,c=p*n*1.01;if(S.money<c){sfx('bad');return}S.money-=c;b.sh[i]+=n;b.c[i]+=c;S.st.bor=(S.st.bor||0)+1;sfx('cash');burst(...ctr(t),['#41e08a','#fff'],8,40);update()},
   bsell:t=>{const i=+t.dataset.i,b=S.bor,n=t.dataset.q==='all'?b.sh[i]:Math.min(Math.floor(+t.dataset.q)||10,b.sh[i]);if(n<1)return;const v=n*b.p[i]*0.99;
-    b.c[i]=b.sh[i]>n?b.c[i]*(1-n/b.sh[i]):0;b.sh[i]-=n;S.money+=v;sfx('cash');floatTxt(...ctr(t),'+'+tl(v),'gold');update()},
+    S.st.bor=(S.st.bor||0)+1;b.c[i]=b.sh[i]>n?b.c[i]*(1-n/b.sh[i]):0;b.sh[i]-=n;S.money+=v;sfx('cash');floatTxt(...ctr(t),'+'+tl(v),'gold');update()},
   achc:t=>{const a=ACH.find(x=>x[0]===t.dataset.v);if(!a||S.ach.includes(a[0])||!a[3]())return;S.ach.push(a[0]);S.gems+=a[4];const[x,y]=ctr(t);flyTo(x,y,6,'gem');burst(x,y,['#ffc23c','#fff','#6fe3f0'],18,80);sfx('cash');toast('Başarım: '+a[1]+' (+'+a[4]+' elmas)','y');update()},
   hesap:()=>{if(sheet&&sheet.k==='modal'){modalQ=[]}openSheet({k:'hesap'})},
   glogin:async()=>{const fb=await needFb();if(!fb)return;const pr=new fb.A.GoogleAuthProvider();
@@ -2631,7 +2648,7 @@ let lt=performance.now();
 setInterval(()=>{const n=performance.now();let el=Math.min(10800,(n-lt)/1000);lt=n;if(el>3){sim=true;while(el>1){step(1);el--}sim=false}step(el);update();runFx()},1000);
 setInterval(save,5000);
 setInterval(()=>{if(CL.user)cloudPush()},20000);
-const BUILD='b46';
+const BUILD='b47';
 async function verCheck(){try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&!document.getElementById('newver')){const d=document.createElement('button');d.id='newver';d.className='btn gold';d.textContent='Yeni sürüm hazır · Yenile';d.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:96px;z-index:999;box-shadow:0 6px 20px rgba(0,0,0,.4)';d.onclick=()=>location.reload();document.body.appendChild(d)}}catch(e){}}
 if(location.protocol.startsWith('http')){setTimeout(verCheck,8000);setInterval(verCheck,180000)}setInterval(()=>{if(CL.user)frLoad(true)},60000);setInterval(()=>{if(CL.user&&tab==='arkadas')frLoad(true)},20000);
 cloudInit();
