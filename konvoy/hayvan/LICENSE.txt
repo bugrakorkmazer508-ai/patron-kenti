@@ -1,6 +1,6 @@
 Ayı, kurt, geyik modelleri ve animasyonları: grab3d.com, CC0 (kamu malı). Sadeleştirildi, dokular yeniden işlendi.
 Av tüfeği modeli: Poly Haven (polyhaven.com), CC0.
-Tüfek, mekanizma ve tetik sesleri: bu oyun için kodla üretildi.
+Tüfek, sürgü, fişek ve tetik sesleri: gerçek Mosin-Nagant kayıtları, The Free Firearm Sound Library (Ben Jaszczak ve ekibi), CC0. Karıştırıldı, yankı eklendi.
 Kurt ve geyik sesleri: lavenderdotpet/CC0-Public-Domain-Sounds, CC0. Orman kuşları: OpenGameArt, isaiah658 ve TinyWorlds, CC0.
 Ördek modeli: Microsoft Rocketbox, MIT Lisansı. Copyright (c) Microsoft Corporation.
 gltf.js: three.js GLTFLoader r147, MIT Lisansı.
