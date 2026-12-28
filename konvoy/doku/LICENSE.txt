@@ -1,0 +1,16 @@
+Kaçkar Konvoy - kullanılan kaynaklar
+
+Araç modelleri: Daniel Zhabotinsky, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
+Değiştirildi: ölçek, teker boyu ve yükseklik ayarlandı; plaka ve logolar çıkarıldı; dokular küçültüldü; oyun biçimine çevrildi.
+- Bokaroo '67            https://sketchfab.com/3d-models/22015d1863d6455aa31cfd738b972c50
+- Conquer '89 Pickup     https://sketchfab.com/3d-models/6c48c94be8974dc7a5932f697c0ba68f
+- Urban '10              https://sketchfab.com/3d-models/2866efdfa943484391ef8313768e074d
+- Shvan '92              https://sketchfab.com/3d-models/09d718c9cf72401b8534d265a06a803f
+- LCT 3000 '95           https://sketchfab.com/3d-models/663a0953c038434a918cb85725c88ffa
+- Fairheaven SW '84      https://sketchfab.com/3d-models/aa0becb6e854422596cac6b21bf79787
+- Milano '95             https://sketchfab.com/3d-models/122a22d210234596ad23623588d0d166
+Altı aracın geometri ve doku dosyaları jbonet/megacrash projesinin görsel klasöründen alındı.
+
+Ağaç, kaya, kütük, eğrelti ve bazı dokular: Poly Haven (CC0). Zemin dokuları: ambientCG (CC0), ez-tree (MIT).
+İnsanlar ve hareketler: Microsoft Rocketbox (MIT).
+Motor: three.js (MIT).
