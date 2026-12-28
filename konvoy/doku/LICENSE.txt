@@ -3,13 +3,15 @@ Kaçkar Konvoy - kullanılan kaynaklar
 Araç modelleri: Daniel Zhabotinsky, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
 Değiştirildi: ölçek, teker boyu ve yükseklik ayarlandı; plaka ve logolar çıkarıldı; dokular küçültüldü; oyun biçimine çevrildi.
 - Bokaroo '67            https://sketchfab.com/3d-models/22015d1863d6455aa31cfd738b972c50
-- Conquer '89 Pickup     https://sketchfab.com/3d-models/6c48c94be8974dc7a5932f697c0ba68f
-- Urban '10              https://sketchfab.com/3d-models/2866efdfa943484391ef8313768e074d
-- Shvan '92              https://sketchfab.com/3d-models/09d718c9cf72401b8534d265a06a803f
-- LCT 3000 '95           https://sketchfab.com/3d-models/663a0953c038434a918cb85725c88ffa
-- Fairheaven SW '84      https://sketchfab.com/3d-models/aa0becb6e854422596cac6b21bf79787
-- Milano '95             https://sketchfab.com/3d-models/122a22d210234596ad23623588d0d166
-Altı aracın geometri ve doku dosyaları jbonet/megacrash projesinin görsel klasöründen alındı.
+
+Yeni arazi araçları: Ddiaz Design (https://sketchfab.com/ddiaz-design), CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/). TİCARİ KULLANILAMAZ.
+Değiştirildi: marka yazıları çıkarıldı, sadeleştirildi, dokular küçültüldü, teker ve direksiyon ayrıldı (almailgroup/GameTestDev projesinin düzenlenmiş dosyalarından). Değiştirilmiş arac_*.glb dosyaları aynı lisansla paylaşılır.
+- Klasik K5     https://sketchfab.com/3d-models/419524234c7043679abbb9bf6eb0f869
+- Bronco        https://sketchfab.com/3d-models/98b8590146a8447da52a1fefce064f0b
+- Gladiator     https://sketchfab.com/3d-models/98bc399af1e948eda5db6d75c5bb649d
+- G Serisi      https://sketchfab.com/3d-models/f583b5bfc17346c08573dc4f1edebefe
+- Land C. 250   https://sketchfab.com/3d-models/b53e78d5e3474474a788e7ef4deccda0
+- Sierra        https://sketchfab.com/3d-models/41d0b29e3d2f4854a9b6349ccf918a1e
 
 Ağaç, kaya, kütük, eğrelti ve bazı dokular: Poly Haven (CC0). Zemin dokuları: ambientCG (CC0), ez-tree (MIT).
 İnsanlar ve hareketler: Microsoft Rocketbox (MIT).
