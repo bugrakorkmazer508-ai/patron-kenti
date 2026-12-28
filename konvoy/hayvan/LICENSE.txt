@@ -1,0 +1,5 @@
+Ayı, kurt, geyik modelleri ve animasyonları: grab3d.com, CC0 (kamu malı). Sadeleştirildi, dokular yeniden işlendi.
+Av tüfeği modeli: Poly Haven (polyhaven.com), CC0.
+Tüfek, kurt, geyik ve orman kuşu sesleri: Dead_Reckoning projesinin ses dosyaları (KoundinyaG-7313/Dead_Reckoning), CC0.
+Ördek modeli: Microsoft Rocketbox, MIT Lisansı. Copyright (c) Microsoft Corporation.
+gltf.js: three.js GLTFLoader r147, MIT Lisansı.
