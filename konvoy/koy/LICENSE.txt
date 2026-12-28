@@ -1,2 +1,3 @@
 Köy ve ev dokuları / eşyalar:
 Poly Haven (https://polyhaven.com) - CC0 1.0. Boyutları küçültüldü, webp'ye çevrildi; taş duvar dokusu bunlardan türetildi.
+Köy hayvanları (tavuk, horoz, kaz, inek, keçi, koyun, eşek, köpek): Microsoft Rocketbox, MIT. Copyright (c) Microsoft Corporation. Lisans metni: insan/LICENSE.txt
