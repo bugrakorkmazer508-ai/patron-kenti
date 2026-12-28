@@ -5,4 +5,4 @@
 - **Oda kur**, üstteki **Davet linki** ile linki kopyala, arkadaşlarına at.
 - Oyuncular doğrudan birbirine bağlanır. Odayı kuran çıkarsa oda kapanır.
 
-Kaynaklar ve lisanslar: `doku/LICENSE.txt`, `insan/LICENSE.txt`, `hayvan/LICENSE.txt`. Motor: three.js (MIT). Bağlantı: PeerJS (MIT).
+Kaynaklar ve lisanslar: `doku/LICENSE.txt`, `insan/LICENSE.txt`, `hayvan/LICENSE.txt`, `koy/LICENSE.txt`, `ses/LICENSE.txt`. Motor: three.js (MIT). Bağlantı: PeerJS (MIT).
