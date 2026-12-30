@@ -1,4 +1,4 @@
-# Kaçkar Konvoy
+# Kaçkar
 
 1-6 kişilik online offroad, balık ve kamp oyunu. Tarayıcıda açılır, kurulum yok. En iyisi bilgisayarda Chrome ya da Edge.
 
